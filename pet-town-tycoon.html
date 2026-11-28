@@ -1,0 +1,3378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <!-- Tối ưu chế độ toàn màn hình (Thêm vào Màn hình chính) trên iPadOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Thú Cưng Tỷ Phú" />
+  <title>Thị Trấn Thú Cưng Tỷ Phú - Pet Town Tycoon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       1. BIẾN MÀU SẮC, FONT CHỮ & THIẾT LẬP CHUNG (CHUẨN IPAD SAFARI)
+       ========================================================= */
+    :root {
+      --text-dark: #43284a;
+      --text-muted: #7b5d82;
+      --board-frame: #fffdf8;
+      --board-border: #f3c16c;
+      --active-color: #F97316;
+      --active-glow: rgba(249, 115, 22, 0.45);
+      --pawn-size: clamp(36px, 5vmin, 48px);
+      --ring-pad: clamp(46px, 6.4vmin, 60px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      font-family: 'Nunito', 'Fredoka', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(155deg, #e0f2fe 0%, #fef3c7 52%, #fce7f3 100%);
+      color: var(--text-dark);
+      overflow: hidden;
+    }
+
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* =========================================================
+       2. BỐ CỤC CHÍNH FULL-HEIGHT: BÀN CỜ CHỮ NHẬT TO TỐI ĐA + SIDEBAR GỌN
+       ========================================================= */
+    .main-layout {
+      width: 100%;
+      max-width: 1680px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 4px 10px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(248px, 22vw, 300px);
+      gap: 10px;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    /* Vành đai đệm cân đối quanh 4 cạnh bàn cờ, mở rộng lấp đầy chiều ngang thành hình chữ nhật */
+    .board-stage {
+      width: 100%;
+      height: 100%;
+      max-width: calc((100dvh - 16px) * 1.65);
+      margin: 0 auto;
+      padding: var(--ring-pad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .board-wrapper {
+      width: 100%;
+      height: 100%;
+      background: var(--board-frame);
+      border: 5px solid var(--board-border);
+      border-radius: 26px;
+      padding: 8px;
+      box-shadow:
+        0 16px 34px rgba(92, 54, 96, 0.18),
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+      position: relative;
+      overflow: visible;
+    }
+
+    /* Lưới bàn cờ 6x6 tự giãn thành hình chữ nhật rộng rãi theo khung chứa */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-rows: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: visible;
+    }
+
+    /* =========================================================
+       3. CỘT BÊN PHẢI (SIDEBAR): THANH TIỆN ÍCH + 4 THẺ NGƯỜI CHƠI
+       ========================================================= */
+    .sidebar {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-toolbar {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid #ffffff;
+      border-radius: 18px;
+      padding: 6px 10px;
+      box-shadow: 0 5px 14px rgba(84, 48, 86, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .toolbar-round {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      white-space: nowrap;
+    }
+
+    .toolbar-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hdr-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 2px solid #eedbe9;
+      background: #fff9fc;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #e2cde0;
+      transition: transform 0.12s ease, background 0.15s ease;
+      padding: 0;
+    }
+
+    .hdr-btn:hover {
+      background: #fff0f7;
+    }
+
+    .hdr-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #e2cde0;
+    }
+
+    /* =========================================================
+       4. CẤU TRÚC Ô BÀN CỜ (PHÂN Ô RÕ NÉT 3 TẦNG FLEXBOX)
+       ========================================================= */
+    .tile {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    .tile-surface {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border: 2.5px solid #ead8e8;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 3px 8px rgba(74, 34, 68, 0.08);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .tile.tile-corner .tile-surface {
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      border-color: #fcd34d;
+    }
+
+    .tile.tile-event .tile-surface {
+      background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%);
+      border-color: #d8b4fe;
+    }
+
+    .tile.tile-nap .tile-surface {
+      background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
+      border-color: #fda4af;
+    }
+
+    .tile.tile-train .tile-surface {
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+      border-color: #7dd3fc;
+    }
+
+    /* TẦNG 1: Dải màu nhóm / chủ sở hữu ở đỉnh ô */
+    .tile-top-bar {
+      flex-shrink: 0;
+      height: clamp(16px, 2.3vmin, 22px);
+      padding: 0 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: clamp(8.5px, 1.15vmin, 11px);
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .tile-top-bar.special-bar {
+      background: rgba(168, 85, 247, 0.14);
+      color: #7e22ce;
+      text-shadow: none;
+      letter-spacing: 0.2px;
+    }
+
+    .tile.tile-corner .tile-top-bar.special-bar {
+      background: rgba(245, 158, 11, 0.2);
+      color: #b45309;
+    }
+
+    .tile.tile-nap .tile-top-bar.special-bar {
+      background: rgba(244, 63, 94, 0.18);
+      color: #be123c;
+    }
+
+    .tile.tile-train .tile-top-bar.special-bar {
+      background: rgba(14, 165, 233, 0.18);
+      color: #0369a1;
+    }
+
+    .tile-owner-mini-svg {
+      width: clamp(12px, 1.7vmin, 16px);
+      height: clamp(12px, 1.7vmin, 16px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border-radius: 50%;
+      padding: 1px;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .tile-owner-mini-svg svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* TẦNG 2: Nội dung giữa (flex: 1) - Icon to + Tiêu đề ô luôn thoáng, rõ 100% */
+    .tile-middle {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 2px 5px;
+      overflow: hidden;
+    }
+
+    .tile-emoji {
+      font-size: clamp(20px, 3.3vmin, 32px);
+      line-height: 1;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+    }
+
+    .tile-name {
+      font-size: clamp(10.5px, 1.5vmin, 14.5px);
+      font-weight: 800;
+      line-height: 1.18;
+      color: var(--text-dark);
+      text-align: center;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+
+    /* TẦNG 3: Thanh đáy cố định (flex-shrink: 0) - Giá xu / Tiền thuê / Hành động */
+    .tile-bottom-bar {
+      flex-shrink: 0;
+      padding: 2px 4px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tile-bottom-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: clamp(9.5px, 1.3vmin, 12.5px);
+      font-weight: 800;
+      line-height: 1.1;
+      white-space: nowrap;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tile-bottom-pill.is-special {
+      color: #7e22ce;
+      background: rgba(255, 255, 255, 0.92);
+      border-color: #e9d5ff;
+    }
+
+    .tile.tile-nap .tile-bottom-pill.is-special {
+      color: #be123c;
+      background: #ffe4e6;
+      border-color: #fecdd3;
+    }
+
+    .tile.tile-train .tile-bottom-pill.is-special {
+      color: #0369a1;
+      background: #e0f2fe;
+      border-color: #bae6fd;
+    }
+
+    .tile.tile-corner .tile-bottom-pill.is-special {
+      color: #15803d;
+      background: #dcfce7;
+      border-color: #bbf7d0;
+    }
+
+    /* KHUNG SÁNG BAO TRÙM TOÀN BỘ Ô KHI DI CHUYỂN VÀ ĐANG ĐỨNG */
+    .tile-move-frame {
+      position: absolute;
+      inset: -5px;
+      border-radius: 17px;
+      border: 4.5px solid var(--frame-color, #F97316);
+      box-shadow:
+        0 0 0 2.5px #ffffff,
+        0 0 20px var(--frame-glow, rgba(249, 115, 22, 0.7)),
+        inset 0 0 10px var(--frame-glow, rgba(249, 115, 22, 0.32));
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(0.94);
+      -webkit-transform: translate3d(0, 0, 0) scale(0.94);
+      will-change: transform, opacity;
+      z-index: 12;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .tile.tile-has-frame .tile-move-frame {
+      opacity: 1;
+      transform: scale(1);
+      animation: frameGlowPulse 1.15s ease-in-out infinite;
+    }
+
+    .tile.tile-step-flash .tile-move-frame {
+      animation: frameStepPop 0.26s ease-out;
+    }
+
+    @keyframes frameGlowPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 0 3px #ffffff,
+          0 0 18px var(--frame-glow, rgba(249, 115, 22, 0.7)),
+          inset 0 0 10px var(--frame-glow, rgba(249, 115, 22, 0.35));
+      }
+      50% {
+        box-shadow:
+          0 0 0 4px #ffffff,
+          0 0 28px var(--frame-glow, rgba(249, 115, 22, 0.95)),
+          inset 0 0 18px var(--frame-glow, rgba(249, 115, 22, 0.55));
+      }
+    }
+
+    @keyframes frameStepPop {
+      0% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    /* =========================================================
+       KHU VỰC CHỨA QUÂN CỜ NẰM BÊN NGOÀI Ô, PHÍA NGOÀI BÀN CỜ
+       ========================================================= */
+    .tile-outer-tokens {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Cạnh trên (Ô 0..5): nằm bên trên ô, phía ngoài cạnh trên */
+    .tile.side-top .tile-outer-tokens {
+      bottom: calc(100% + 9px);
+      left: 50%;
+      transform: translateX(-50%);
+      flex-direction: row;
+    }
+
+    /* Cạnh phải (Ô 6..9): nằm bên phải ô, phía ngoài cạnh phải */
+    .tile.side-right .tile-outer-tokens {
+      left: calc(100% + 9px);
+      top: 50%;
+      transform: translateY(-50%);
+      flex-direction: column;
+    }
+
+    /* Cạnh dưới (Ô 10..15): nằm bên dưới ô, phía ngoài cạnh dưới */
+    .tile.side-bottom .tile-outer-tokens {
+      top: calc(100% + 9px);
+      left: 50%;
+      transform: translateX(-50%);
+      flex-direction: row;
+    }
+
+    /* Cạnh trái (Ô 16..19): nằm bên trái ô, phía ngoài cạnh trái */
+    .tile.side-left .tile-outer-tokens {
+      right: calc(100% + 9px);
+      top: 50%;
+      transform: translateY(-50%);
+      flex-direction: column;
+    }
+
+    /* Canh lề thông minh cho 4 góc để khi nhiều quân cờ đứng chung không bị tràn mép */
+    .tile.corner-tl .tile-outer-tokens {
+      left: 0;
+      transform: none;
+    }
+    .tile.corner-tr .tile-outer-tokens {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+    .tile.corner-br .tile-outer-tokens {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+    .tile.corner-bl .tile-outer-tokens {
+      left: 0;
+      transform: none;
+    }
+
+    /* Huy hiệu quân cờ SVG cỡ lớn & nổi khối */
+    .pawn {
+      width: var(--pawn-size);
+      height: var(--pawn-size);
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #ffffff 0%, #fff7fb 68%, #f3e8f0 100%);
+      border: 4px solid var(--pawn-color, #F97316);
+      box-shadow:
+        0 0 0 2.5px #ffffff,
+        0 7px 14px rgba(45, 22, 54, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
+      will-change: transform;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .pawn svg {
+      width: 82%;
+      height: 82%;
+      display: block;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.14));
+    }
+
+    /* Khi nhiều người đứng chung 1 ô, thu gọn nhẹ khoảng cách cho thật gọn gàng */
+    .tile-outer-tokens.multi-3 .pawn,
+    .tile-outer-tokens.multi-4 .pawn {
+      width: calc(var(--pawn-size) * 0.84);
+      height: calc(var(--pawn-size) * 0.84);
+      border-width: 3px;
+    }
+
+    /* Mũi tên nhỏ gắn trên huy hiệu chỉ thẳng vào ô đang đứng */
+    .pawn::before {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+    }
+
+    /* Hàng trên -> mũi tên chỉ XUỐNG */
+    .tile.side-top .pawn::before {
+      top: calc(100% + 1px);
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 9px 7px 0 7px;
+      border-color: var(--pawn-color) transparent transparent transparent;
+    }
+
+    /* Cột phải -> mũi tên chỉ TRÁI */
+    .tile.side-right .pawn::before {
+      right: calc(100% + 1px);
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 7px 9px 7px 0;
+      border-color: transparent var(--pawn-color) transparent transparent;
+    }
+
+    /* Hàng dưới -> mũi tên chỉ LÊN */
+    .tile.side-bottom .pawn::before {
+      bottom: calc(100% + 1px);
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 0 7px 9px 7px;
+      border-color: transparent transparent var(--pawn-color) transparent;
+    }
+
+    /* Cột trái -> mũi tên chỉ PHẢI */
+    .tile.side-left .pawn::before {
+      left: calc(100% + 1px);
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 7px 0 7px 9px;
+      border-color: transparent transparent transparent var(--pawn-color);
+    }
+
+    /* Quân cờ của người đang tới lượt: nhún nhảy sinh động + vòng hào quang */
+    .pawn.pawn-active {
+      z-index: 30;
+      animation: activePawnJump 0.85s ease-in-out infinite;
+    }
+
+    .pawn.pawn-active::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 3.5px solid var(--pawn-color, #F97316);
+      animation: pawnHalo 1.15s ease-out infinite;
+    }
+
+    @keyframes activePawnJump {
+      0%, 100% { transform: translateY(0) scale(1.08); }
+      50% { transform: translateY(-7px) scale(1.18); }
+    }
+
+    @keyframes pawnHalo {
+      0% { transform: scale(0.86); opacity: 0.95; }
+      100% { transform: scale(1.48); opacity: 0; }
+    }
+
+    /* Hiệu ứng xu bay lên trên ô */
+    .float-coin {
+      position: absolute;
+      left: 50%;
+      top: 8%;
+      transform: translateX(-50%);
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 40;
+      text-shadow: 0 2px 0 #ffffff, 0 -1px 0 #ffffff, 1px 0 0 #ffffff, -1px 0 0 #ffffff;
+      animation: coinFloatUp 1.2s ease-out forwards;
+    }
+
+    @keyframes coinFloatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+      25% { opacity: 1; transform: translate(-50%, -14px) scale(1.16); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(1); }
+    }
+
+    /* =========================================================
+       5. KHU VỰC TRUNG TÂM BÀN CỜ (4x4)
+       ========================================================= */
+    .board-center {
+      grid-column: 2 / 6;
+      grid-row: 2 / 6;
+      min-width: 0;
+      min-height: 0;
+      background: radial-gradient(circle at top, #ffffff 0%, #fff7eb 100%);
+      border-radius: 22px;
+      border: 3px dashed #f3c88b;
+      padding: clamp(6px, 1.3vmin, 14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(4px, 1vmin, 8px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .center-meta {
+      width: 100%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: clamp(0.7rem, 1.2vmin, 0.85rem);
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .meta-pill {
+      background: #ffffff;
+      border: 2px solid #f0dff0;
+      border-radius: 999px;
+      padding: 3px 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Banner báo lượt chơi đổi màu theo người chơi */
+    .turn-banner {
+      width: 100%;
+      flex-shrink: 0;
+      border-radius: 16px;
+      padding: clamp(5px, 1vmin, 9px) 12px;
+      color: #ffffff;
+      background: var(--active-color);
+      box-shadow: 0 5px 14px var(--active-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: clamp(0.86rem, 1.8vmin, 1.15rem);
+      font-weight: 700;
+      text-align: center;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .turn-banner-avatar {
+      width: clamp(26px, 3.6vmin, 32px);
+      height: clamp(26px, 3.6vmin, 32px);
+      border-radius: 50%;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+    }
+
+    .turn-banner-avatar svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Xúc xắc đổi màu theo người chơi */
+    .dice-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(6px, 1.2vmin, 12px);
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .dice {
+      width: clamp(56px, 9.5vmin, 84px);
+      height: clamp(56px, 9.5vmin, 84px);
+      border-radius: 20px;
+      background: var(--active-color);
+      border: 4px solid #ffffff;
+      box-shadow:
+        0 8px 0 rgba(0, 0, 0, 0.16),
+        0 12px 24px var(--active-glow),
+        inset 0 4px 8px rgba(255, 255, 255, 0.35);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: clamp(8px, 1.4vmin, 11px);
+      gap: 4px;
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
+      will-change: transform;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+
+    .dice.rolling {
+      animation: diceTumble 0.18s linear infinite;
+    }
+
+    @keyframes diceTumble {
+      0% { transform: rotate(0deg) scale(1.06); }
+      25% { transform: rotate(-16deg) scale(1.15) translateY(-5px); }
+      50% { transform: rotate(12deg) scale(1.05); }
+      75% { transform: rotate(-10deg) scale(1.12) translateY(-3px); }
+      100% { transform: rotate(0deg) scale(1.06); }
+    }
+
+    .pip {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    .pip.on {
+      background: #ffffff;
+      box-shadow: inset 0 -2px 2px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.22);
+    }
+
+    .roll-btn {
+      width: min(92%, 260px);
+      min-height: 44px;
+      border: 3px solid #ffffff;
+      border-radius: 999px;
+      padding: clamp(7px, 1.3vmin, 12px) 16px;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: clamp(0.88rem, 1.7vmin, 1.12rem);
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--active-color);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2), 0 10px 20px var(--active-glow);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.3s ease, opacity 0.2s ease;
+    }
+
+    .roll-btn:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .roll-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .roll-btn:disabled {
+      opacity: 0.56;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .event-log {
+      width: 100%;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #f0dce9;
+      border-radius: 14px;
+      padding: 5px 10px;
+      min-height: 36px;
+      max-height: 54px;
+      overflow-y: auto;
+      font-size: clamp(0.7rem, 1.25vmin, 0.84rem);
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.32;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* =========================================================
+       6. CỘT THẺ NGƯỜI CHƠI (HIGHLIGHT LƯỢT CHƠI)
+       ========================================================= */
+    .players-panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 12px 8px 8px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .player-card {
+      background: #ffffff;
+      border-radius: 18px;
+      border: 3px solid #ead8e8;
+      padding: 9px 10px;
+      position: relative;
+      box-shadow: 0 5px 14px rgba(84, 48, 86, 0.1);
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      opacity: 0.72;
+      transform: scale(0.98);
+    }
+
+    .player-card.active {
+      opacity: 1;
+      transform: scale(1);
+      border-color: var(--card-color);
+      box-shadow:
+        0 0 0 3.5px var(--card-glow),
+        0 10px 20px rgba(60, 30, 60, 0.16);
+      animation: cardBorderPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes cardBorderPulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--card-glow), 0 10px 20px rgba(60, 30, 60, 0.14); }
+      50% { box-shadow: 0 0 0 7px var(--card-glow), 0 14px 26px rgba(60, 30, 60, 0.22); }
+    }
+
+    .player-card.eliminated {
+      opacity: 0.48;
+      filter: grayscale(0.45);
+    }
+
+    .turn-badge {
+      position: absolute;
+      top: -12px;
+      right: 12px;
+      background: var(--card-color);
+      color: #ffffff;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+      animation: badgeBounce 1.1s ease-in-out infinite;
+    }
+
+    @keyframes badgeBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .p-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .p-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: #fff9fc;
+      border: 2.5px solid var(--card-color);
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .p-avatar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .p-name-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .p-name {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p-status {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .p-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .p-stat {
+      background: #fdf7fb;
+      border: 1.5px solid #f0e0ec;
+      border-radius: 12px;
+      padding: 5px 4px;
+      text-align: center;
+    }
+
+    .p-stat-val {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.1;
+    }
+
+    .p-stat-val.coins {
+      color: #d97706;
+    }
+
+    .p-stat-lbl {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* =========================================================
+       7. MODAL & MÀN HÌNH SETUP (CHỌN TỰ DO NHÂN VẬT)
+       ========================================================= */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 22, 54, 0.5);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .overlay.hidden {
+      display: none !important;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 510px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #fffdff;
+      border: 4px solid #ffffff;
+      border-radius: 28px;
+      padding: 22px 20px 20px;
+      text-align: center;
+      box-shadow: 0 22px 48px rgba(45, 18, 54, 0.32);
+      position: relative;
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
+      animation: modalPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes modalPop {
+      0% { transform: scale(0.86) translateY(14px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .modal-emoji {
+      font-size: 3rem;
+      line-height: 1.1;
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+
+    .modal-title {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: clamp(1.3rem, 4vw, 1.65rem);
+      font-weight: 700;
+      color: #d9487b;
+      margin: 0 0 6px;
+    }
+
+    .modal-desc {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 0 0 14px;
+      line-height: 1.45;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 18px;
+      padding: 12px 16px;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-pink {
+      background: linear-gradient(180deg, #ff7eb3, #ec4899);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #be185d;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #15803d;
+    }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      color: #5c2d06;
+      box-shadow: 0 5px 0 #b45309;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #60a5fa, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #1d4ed8;
+    }
+
+    .btn-slate {
+      background: linear-gradient(180deg, #94a3b8, #64748b);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #475569;
+    }
+
+    .btn-ghost {
+      background: #f3e8f2;
+      color: var(--text-dark);
+      box-shadow: 0 5px 0 #d9c3d7;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Setup Screen: Chọn số người & Lưới 4 thẻ nhân vật tự do bật/tắt */
+    .setup-label {
+      text-align: left;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--text-muted);
+      margin: 12px 0 6px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .setup-hint {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #d9487b;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-group.two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-btn {
+      min-height: 48px;
+      border: 2.5px solid #ead8e8;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 9px 8px;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.selected {
+      background: #fff0f7;
+      border-color: #ec4899;
+      color: #be185d;
+      box-shadow: 0 3px 0 #f9a8d4;
+    }
+
+    .char-select-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .char-pick-card {
+      position: relative;
+      background: #faf6fa;
+      border: 3px solid #e6d6e6;
+      border-radius: 20px;
+      padding: 12px 10px 10px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.62;
+      filter: grayscale(0.35);
+    }
+
+    .char-pick-card:hover {
+      transform: translateY(-2px);
+      opacity: 0.88;
+    }
+
+    .char-pick-card.picked {
+      background: #ffffff;
+      border-color: var(--pick-color);
+      box-shadow: 0 6px 16px var(--pick-glow), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+      opacity: 1;
+      filter: none;
+      transform: translateY(-2px);
+    }
+
+    .pick-order-badge {
+      position: absolute;
+      top: -10px;
+      left: 10px;
+      background: var(--pick-color);
+      color: #ffffff;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+      display: none;
+    }
+
+    .char-pick-card.picked .pick-order-badge {
+      display: inline-block;
+    }
+
+    .pick-check {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #d4c4d4;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .char-pick-card.picked .pick-check {
+      background: var(--pick-color);
+      border-color: var(--pick-color);
+    }
+
+    .pick-svg-wrap {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #fff9fc;
+      border: 3px solid var(--pick-color);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .pick-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .pick-name-input {
+      width: 100%;
+      min-height: 40px;
+      border: 2px solid #eddbe9;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 6px 8px;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 16px; /* Bắt buộc >= 16px để Safari iPadOS không tự zoom khi nhập tên */
+      font-weight: 700;
+      color: var(--text-dark);
+      text-align: center;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .pick-name-input:focus {
+      border-color: var(--pick-color);
+    }
+
+    .setup-validation-msg {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #e11d48;
+      min-height: 20px;
+    }
+
+    /* =========================================================
+       8. HIỆU ỨNG MỞ HỘP QUÀ BÍ MẬT (TƯƠNG TÁC BẤM ĐỂ MỞ)
+       ========================================================= */
+    .gift-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0 6px;
+      position: relative;
+    }
+
+    .gift-box-btn {
+      position: relative;
+      width: 140px;
+      height: 136px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      margin: 6px auto 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      animation: giftWobble 1.2s ease-in-out infinite;
+    }
+
+    .gift-box-btn::before {
+      content: '';
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.45) 0%, rgba(236, 72, 153, 0.18) 50%, transparent 72%);
+      animation: giftAura 1.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes giftWobble {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-7deg) scale(1.05); }
+      40% { transform: rotate(7deg) scale(1.08); }
+      60% { transform: rotate(-5deg) scale(1.04); }
+      80% { transform: rotate(4deg) scale(1.02); }
+    }
+
+    @keyframes giftAura {
+      0%, 100% { transform: scale(0.95); opacity: 0.75; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Nắp hộp quà */
+    .gift-lid {
+      width: 128px;
+      height: 30px;
+      background: linear-gradient(180deg, #ff7ab8, #ec4899);
+      border: 4px solid #ffffff;
+      border-radius: 12px;
+      position: relative;
+      z-index: 3;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.16);
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+    }
+
+    .gift-lid::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      background: #facc15;
+    }
+
+    /* Nơ trên nắp */
+    .gift-bow {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 26px;
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .gift-bow span {
+      width: 26px;
+      height: 22px;
+      border: 5px solid #facc15;
+      background: #fef08a;
+      border-radius: 50% 50% 0 50%;
+      transform: rotate(-18deg);
+    }
+
+    .gift-bow span:last-child {
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(18deg);
+    }
+
+    /* Thân hộp quà */
+    .gift-body {
+      width: 114px;
+      height: 82px;
+      background: linear-gradient(180deg, #f472b6, #db2777);
+      border: 4px solid #ffffff;
+      border-top: none;
+      border-radius: 0 0 18px 18px;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 10px 20px rgba(219, 39, 119, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gift-body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      background: #facc15;
+    }
+
+    .gift-question {
+      position: relative;
+      z-index: 3;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 3px 0 #b45309;
+    }
+
+    /* Trạng thái bật nắp hộp quà */
+    .gift-box-btn.opening {
+      animation: none;
+    }
+
+    .gift-box-btn.opening .gift-lid {
+      transform: translateY(-58px) rotate(-22deg) scale(1.1);
+      opacity: 0;
+    }
+
+    .gift-box-btn.opening .gift-body {
+      animation: bodyBurst 0.36s ease-out forwards;
+    }
+
+    @keyframes bodyBurst {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.18, 0.86); }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
+    /* Thẻ kết quả mở quà (VUI vs BUỒN) */
+    .event-reveal-wrap {
+      position: relative;
+      border-radius: 22px;
+      padding: 18px 16px 16px;
+      margin: 6px 0 14px;
+      overflow: hidden;
+      border: 3.5px solid;
+      animation: cardFlipIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes cardFlipIn {
+      0% { transform: scale(0.45) rotateY(70deg); opacity: 0; }
+      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    }
+
+    /* THẺ TỐT - HIỆU ỨNG VUI RỰC RỠ */
+    .event-reveal-wrap.good {
+      background: linear-gradient(145deg, #fef9c3 0%, #dcfce7 55%, #fef08a 100%);
+      border-color: #22c55e;
+      color: #14532d;
+      box-shadow: 0 10px 26px rgba(34, 197, 94, 0.25);
+    }
+
+    .event-reveal-wrap.good .reveal-emoji {
+      display: inline-block;
+      font-size: 3.3rem;
+      animation: happyJump 0.7s ease-in-out infinite;
+    }
+
+    @keyframes happyJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.14) rotate(6deg); }
+    }
+
+    /* THẺ XẤU - HIỆU ỨNG BUỒN HÀI HƯỚC */
+    .event-reveal-wrap.bad {
+      background: linear-gradient(160deg, #dbeafe 0%, #e0e7ff 55%, #ede9fe 100%);
+      border-color: #6366f1;
+      color: #312e81;
+      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.22);
+      animation: cardFlipIn 0.38s ease-out, sadShake 0.55s ease-in-out 0.35s;
+    }
+
+    @keyframes sadShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px) rotate(-1.5deg); }
+      40% { transform: translateX(7px) rotate(1.5deg); }
+      60% { transform: translateX(-5px) rotate(-1deg); }
+      80% { transform: translateX(4px) rotate(1deg); }
+    }
+
+    .event-reveal-wrap.bad .reveal-emoji {
+      display: inline-block;
+      font-size: 3.2rem;
+      animation: sadDroop 1.6s ease-in-out infinite;
+    }
+
+    @keyframes sadDroop {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(4px) rotate(4deg); }
+    }
+
+    /* Lớp hiệu ứng nền bên trong hộp kết quả (pháo giấy/sao cho thẻ tốt, mưa/mây cho thẻ xấu) */
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .fx-spark {
+      position: absolute;
+      font-size: 1.15rem;
+      animation: sparkFly 1.5s ease-out infinite;
+    }
+
+    @keyframes sparkFly {
+      0% { transform: translateY(18px) scale(0.4) rotate(0deg); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(-54px) scale(1.15) rotate(160deg); opacity: 0; }
+    }
+
+    .fx-cloud {
+      position: absolute;
+      top: 4px;
+      font-size: 1.9rem;
+      opacity: 0.72;
+      animation: cloudDrift 3.2s ease-in-out infinite;
+    }
+
+    @keyframes cloudDrift {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(10px); }
+    }
+
+    .fx-rain {
+      position: absolute;
+      top: -12px;
+      width: 3px;
+      height: 15px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.1), rgba(79, 70, 229, 0.7));
+      animation: rainFall 0.95s linear infinite;
+    }
+
+    @keyframes rainFall {
+      0% { transform: translateY(-10px); opacity: 0; }
+      20% { opacity: 0.85; }
+      100% { transform: translateY(190px); opacity: 0; }
+    }
+
+    .reveal-badge {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .event-reveal-wrap.good .reveal-badge {
+      background: #22c55e;
+      color: #ffffff;
+    }
+
+    .event-reveal-wrap.bad .reveal-badge {
+      background: #6366f1;
+      color: #ffffff;
+    }
+
+    .reveal-title {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 1.28rem;
+      font-weight: 700;
+      margin: 4px 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .reveal-text {
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.45;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Chi tiết cửa hàng trong modal mua / nâng cấp */
+    .shop-preview {
+      background: #fff9f2;
+      border: 2.5px solid #f6d4a4;
+      border-radius: 18px;
+      padding: 12px;
+      margin: 10px 0;
+      text-align: left;
+    }
+
+    .shop-preview-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 4px 0;
+      border-bottom: 1px dashed #eed6b8;
+    }
+
+    .shop-preview-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Bục trao cúp chiến thắng */
+    .podium-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .podium-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 2.5px solid #eedbe9;
+      border-radius: 16px;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .podium-row.rank-1 { background: linear-gradient(90deg, #fef9c3, #ffffff); border-color: #facc15; }
+    .podium-row.rank-2 { background: linear-gradient(90deg, #f1f5f9, #ffffff); border-color: #cbd5e1; }
+    .podium-row.rank-3 { background: linear-gradient(90deg, #ffedd5, #ffffff); border-color: #fdba74; }
+
+    .podium-medal { font-size: 1.6rem; width: 34px; text-align: center; }
+    .podium-info { flex: 1; min-width: 0; }
+    .podium-name { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 1.02rem; font-weight: 700; }
+    .podium-sub { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+    .podium-total { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 1.12rem; font-weight: 700; color: #d97706; white-space: nowrap; }
+
+    .rules-list {
+      text-align: left;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.5;
+      padding-left: 18px;
+      margin: 8px 0 14px;
+    }
+
+    .rules-list li { margin-bottom: 6px; }
+
+    /* Canvas pháo giấy chiến thắng */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    /* =========================================================
+       9. RESPONSIVE CHO IPAD GEN 11 (NGANG & DỌC) & ĐIỆN THOẠI
+       ========================================================= */
+    /* Chế độ Dọc (Portrait - iPad dọc & Mobile): Bàn cờ ở trên, thanh tiện ích + 4 thẻ 2x2 ở dưới */
+    @media (orientation: portrait), (max-width: 820px) {
+      html, body {
+        height: auto;
+        min-height: 100dvh;
+      }
+      .main-layout {
+        height: auto;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 6px 8px 14px;
+        overflow: visible;
+      }
+      .board-stage {
+        width: min(98vw, calc(100dvh - 195px));
+        height: min(98vw, calc(100dvh - 195px));
+        max-width: 100%;
+      }
+      .sidebar {
+        height: auto;
+        max-height: none;
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+        overflow: visible;
+      }
+      .players-panel {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        padding: 12px 4px 4px;
+        overflow: visible;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --pawn-size: 32px;
+        --ring-pad: 40px;
+      }
+      .board-wrapper {
+        padding: 5px;
+        border-width: 4px;
+        border-radius: 18px;
+      }
+      .board-grid { gap: 3px; }
+      .tile-surface { border-radius: 9px; border-width: 2px; }
+      .tile-move-frame { inset: -3.5px; border-width: 3.5px; border-radius: 12px; }
+      .board-center { border-radius: 14px; padding: 5px; gap: 4px; }
+      .dice { border-radius: 13px; padding: 7px; }
+      .player-card { padding: 8px; }
+      .p-avatar { width: 34px; height: 34px; }
+      .tile.side-top .tile-outer-tokens { bottom: calc(100% + 7px); }
+      .tile.side-right .tile-outer-tokens { left: calc(100% + 7px); }
+      .tile.side-bottom .tile-outer-tokens { top: calc(100% + 7px); }
+      .tile.side-left .tile-outer-tokens { right: calc(100% + 7px); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CANVAS PHÁO GIẤY TỔNG KẾT -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- GIAO DIỆN CHÍNH FULL-HEIGHT (KHÔNG HEADER DÀY) -->
+  <main class="main-layout">
+    <!-- Vành đai đệm cân đối quanh bàn cờ 6x6 để đặt quân cờ BÊN NGOÀI BÀN CỜ -->
+    <section class="board-stage">
+      <div class="board-wrapper">
+        <div class="board-grid" id="boardGrid">
+          <!-- 20 ô bàn cờ được tạo bằng JS tại đây -->
+
+          <!-- KHU VỰC TRUNG TÂM 4x4 -->
+          <div class="board-center">
+            <div class="center-meta">
+              <span class="meta-pill">🏰 Thú Cưng Tỷ Phú</span>
+              <span class="meta-pill" id="modeBadge">🎉 Vui Nhộn</span>
+            </div>
+
+            <!-- Banner báo lượt chơi đổi màu theo nhân vật -->
+            <div class="turn-banner" id="turnBanner">
+              <span class="turn-banner-avatar" id="turnAvatar"></span>
+              <span id="turnText">Lượt của Mèo Cam!</span>
+            </div>
+
+            <!-- Viên xúc xắc đổi màu + Nút tung xúc xắc -->
+            <div class="dice-stage">
+              <div class="dice" id="diceEl" title="Nhấn để tung xúc xắc" role="button" aria-label="Xúc xắc">
+                <span class="pip" data-pip="0"></span>
+                <span class="pip" data-pip="1"></span>
+                <span class="pip" data-pip="2"></span>
+                <span class="pip" data-pip="3"></span>
+                <span class="pip" data-pip="4"></span>
+                <span class="pip" data-pip="5"></span>
+                <span class="pip" data-pip="6"></span>
+                <span class="pip" data-pip="7"></span>
+                <span class="pip" data-pip="8"></span>
+              </div>
+
+              <button type="button" class="roll-btn" id="btnRoll">🎲 TUNG XÚC XẮC!</button>
+            </div>
+
+            <!-- Nhật ký sự kiện -->
+            <div class="event-log" id="eventLog">
+              Chào mừng các bé đến với Thị Trấn Thú Cưng Tỷ Phú! 🎉
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI (SIDEBAR): THANH TIỆN ÍCH GỌN + 4 THẺ NGƯỜI CHƠI -->
+    <aside class="sidebar">
+      <div class="sidebar-toolbar">
+        <span class="toolbar-round" id="roundCounter">🗓️ Vòng 1 / 15</span>
+        <div class="toolbar-btns">
+          <button type="button" class="hdr-btn" id="btnSound" aria-label="Bật hoặc tắt âm thanh" title="Âm thanh">🔊</button>
+          <button type="button" class="hdr-btn" id="btnRules" aria-label="Luật chơi" title="Luật chơi">❓</button>
+          <button type="button" class="hdr-btn" id="btnRestart" aria-label="Chơi ván mới" title="Chơi mới">🔄</button>
+        </div>
+      </div>
+      <div class="players-panel" id="playersPanel"></div>
+    </aside>
+  </main>
+
+  <!-- =========================================================
+       MODAL 1: MÀN HÌNH CHỌN NGƯỜI CHƠI & NHÂN VẬT (SETUP)
+       ========================================================= -->
+  <div class="overlay" id="setupOverlay">
+    <div class="modal-card">
+      <div class="modal-emoji">🐾</div>
+      <h2 class="modal-title">Thị Trấn Thú Cưng Tỷ Phú</h2>
+      <p class="modal-desc">Mỗi bạn khởi đầu với <b>1.000 🪙</b>. Hãy chọn số người chơi và các nhân vật yêu thích nhé!</p>
+
+      <div class="setup-label">
+        <span>1. Chọn số lượng người chơi:</span>
+        <span class="setup-hint" id="selectedCountLabel">Đang chọn 4 / 4</span>
+      </div>
+      <div class="seg-group" id="playerCountGroup">
+        <button type="button" class="seg-btn" data-count="2">2 Người</button>
+        <button type="button" class="seg-btn" data-count="3">3 Người</button>
+        <button type="button" class="seg-btn selected" data-count="4">4 Người</button>
+      </div>
+
+      <div class="setup-label">
+        <span>2. Bấm vào thẻ để chọn/bỏ nhân vật & đổi tên:</span>
+      </div>
+      <div class="char-select-grid" id="charSelectGrid"></div>
+      <div class="setup-validation-msg" id="setupValidationMsg"></div>
+
+      <div class="setup-label"><span>3. Chế độ chơi:</span></div>
+      <div class="seg-group two-col" id="gameModeGroup">
+        <button type="button" class="seg-btn selected" data-mode="fun">🎉 Vui Nhộn (15 lượt)</button>
+        <button type="button" class="seg-btn" data-mode="tycoon">👑 Chế độ Tỷ Phú</button>
+      </div>
+
+      <div class="btn-stack">
+        <button type="button" class="btn btn-pink" id="btnStartMatch">🚀 BẮT ĐẦU CHƠI!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: HỘP THOẠI HÀNH ĐỘNG (MUA / NÂNG CẤP / QUÀ BÍ MẬT / PHẠT)
+       ========================================================= -->
+  <div class="overlay hidden" id="actionOverlay">
+    <div class="modal-card" id="actionModalContent"></div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: LUẬT CHƠI NHANH
+       ========================================================= -->
+  <div class="overlay hidden" id="rulesOverlay">
+    <div class="modal-card">
+      <div class="modal-emoji">📖</div>
+      <h2 class="modal-title">Luật Chơi Siêu Dễ</h2>
+      <ul class="rules-list">
+        <li>Mỗi bạn bắt đầu với <b>1.000 🪙</b> và thay phiên tung xúc xắc đi quanh 20 ô của thị trấn.</li>
+        <li>Đi qua hoặc dừng tại ô <b>Xuất Phát 🚩</b> được thưởng ngay <b>+200 🪙</b>.</li>
+        <li>Dừng ở cửa hàng chưa có chủ: có thể <b>Mua ngay</b>. Dừng ở cửa hàng của mình: <b>Nâng cấp</b> (giá 50% giá gốc) lên Cấp 2 ⭐⭐ và Cấp 3 👑 để thu tiền thuê cao hơn!</li>
+        <li>Dừng ở <b>Hộp Quà Bí Mật 🎁</b>: <b>bấm trực tiếp vào hộp quà</b> để mở ra 1 trong 20 sự kiện vui/buồn bất ngờ!</li>
+        <li>Dừng ở <b>Trốn ngủ trưa bị mẹ phạt 😠💤</b> (Ô 5 & Ô 15): bắt buộc ngoan ngoãn nằm ngủ bù và <b>nghỉ 1 lượt</b> tiếp theo.</li>
+        <li>Hết 15 vòng (hoặc chỉ còn 1 người trụ lại), hệ thống cộng <b>Tiền mặt + Giá trị cửa hàng</b> để trao cúp Vàng/Bạc/Đồng!</li>
+      </ul>
+      <button type="button" class="btn btn-pink" id="btnCloseRules">👍 Đã hiểu rồi!</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: XÁC NHẬN VÁN MỚI (THAY THẾ confirm())
+       ========================================================= -->
+  <div class="overlay hidden" id="restartOverlay">
+    <div class="modal-card" style="max-width:380px;">
+      <div class="modal-emoji">🔄</div>
+      <h2 class="modal-title">Bắt Đầu Ván Mới?</h2>
+      <p class="modal-desc">Ván chơi hiện tại sẽ kết thúc để quay về màn hình chọn nhân vật nhé!</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" id="btnCancelRestart">Ở lại chơi</button>
+        <button type="button" class="btn btn-pink" id="btnConfirmRestart">Chơi ván mới</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: BỤC TRAO CÚP CHIẾN THẮNG
+       ========================================================= -->
+  <div class="overlay hidden" id="victoryOverlay">
+    <div class="modal-card">
+      <div class="modal-emoji">🏆</div>
+      <h2 class="modal-title" id="victoryTitle">Chúc Mừng Tỷ Phú Thú Cưng!</h2>
+      <p class="modal-desc" id="victorySubtitle">Tổng kết tài sản (Xu mặt + Giá trị cửa hàng)</p>
+      <div class="podium-list" id="podiumList"></div>
+      <button type="button" class="btn btn-pink" id="btnPlayNewGame">🎮 Chơi ván mới</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         1. ICON SVG HOẠT HÌNH SIÊU DỄ THƯƠNG CHO 4 NHÂN VẬT
+         ========================================================= */
+      function getCharacterSVG(charKey) {
+        switch (charKey) {
+          case 'cat': // Mèo Cam (#F97316)
+            return `
+              <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Tai mèo -->
+                <path d="M12 28 L14 9 L28 19 Z" fill="#F97316" stroke="#9A3412" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M52 28 L50 9 L36 19 Z" fill="#F97316" stroke="#9A3412" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M16 24 L17 14 L25 20 Z" fill="#FDBA74"/>
+                <path d="M48 24 L47 14 L39 20 Z" fill="#FDBA74"/>
+                <!-- Khuôn mặt tròn bầu bĩnh -->
+                <ellipse cx="32" cy="36" rx="22" ry="19" fill="#FB923C" stroke="#9A3412" stroke-width="2.5"/>
+                <!-- Vằn trán mèo mướp -->
+                <path d="M32 18 V24 M26 19 L28 24 M38 19 L36 24" stroke="#C2410C" stroke-width="2.6" stroke-linecap="round"/>
+                <!-- Vùng má trắng sáng -->
+                <ellipse cx="32" cy="43" rx="12" ry="8" fill="#FFF7ED"/>
+                <!-- Mắt long lanh -->
+                <circle cx="23" cy="34" r="3.8" fill="#291620"/>
+                <circle cx="41" cy="34" r="3.8" fill="#291620"/>
+                <circle cx="21.8" cy="32.6" r="1.4" fill="#FFFFFF"/>
+                <circle cx="39.8" cy="32.6" r="1.4" fill="#FFFFFF"/>
+                <!-- Má hồng -->
+                <ellipse cx="16.5" cy="39.5" rx="3.8" ry="2.2" fill="#FDA4AF" opacity="0.85"/>
+                <ellipse cx="47.5" cy="39.5" rx="3.8" ry="2.2" fill="#FDA4AF" opacity="0.85"/>
+                <!-- Mũi và miệng cười chữ w -->
+                <polygon points="32,37 29.5,40 34.5,40" fill="#EC4899"/>
+                <path d="M27 42.5 Q29.5 45.5 32 42.5 Q34.5 45.5 37 42.5" fill="none" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+                <!-- Râu mèo -->
+                <path d="M9 36 L16 37 M9 41 L16 40 M55 36 L48 37 M55 41 L48 40" stroke="#9A3412" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>`;
+
+          case 'rabbit': // Thỏ Hồng (#EC4899)
+            return `
+              <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Tai thỏ dài đáng yêu -->
+                <ellipse cx="22" cy="17" rx="6.5" ry="14" transform="rotate(-10 22 17)" fill="#F9A8D4" stroke="#BE185D" stroke-width="2.4"/>
+                <ellipse cx="42" cy="17" rx="6.5" ry="14" transform="rotate(10 42 17)" fill="#F9A8D4" stroke="#BE185D" stroke-width="2.4"/>
+                <ellipse cx="22" cy="18" rx="3.2" ry="9" transform="rotate(-10 22 18)" fill="#FDF2F8"/>
+                <ellipse cx="42" cy="18" rx="3.2" ry="9" transform="rotate(10 42 18)" fill="#FDF2F8"/>
+                <!-- Khuôn mặt thỏ -->
+                <ellipse cx="32" cy="40" rx="20" ry="17" fill="#FBCFE8" stroke="#BE185D" stroke-width="2.5"/>
+                <!-- Nơ xinh trên đầu -->
+                <circle cx="32" cy="24" r="3" fill="#FACC15" stroke="#B45309" stroke-width="1.5"/>
+                <!-- Mắt to tròn -->
+                <circle cx="24" cy="38" r="3.9" fill="#291620"/>
+                <circle cx="40" cy="38" r="3.9" fill="#291620"/>
+                <circle cx="22.8" cy="36.6" r="1.5" fill="#FFFFFF"/>
+                <circle cx="38.8" cy="36.6" r="1.5" fill="#FFFFFF"/>
+                <!-- Má hồng -->
+                <ellipse cx="18" cy="43" rx="3.8" ry="2.3" fill="#F472B6" opacity="0.65"/>
+                <ellipse cx="46" cy="43" rx="3.8" ry="2.3" fill="#F472B6" opacity="0.65"/>
+                <!-- Mũi tim & miệng cười -->
+                <ellipse cx="32" cy="42" rx="2.6" ry="1.9" fill="#EC4899"/>
+                <path d="M27.5 45.5 Q30 48.5 32 45.5 Q34 48.5 36.5 45.5" fill="none" stroke="#9D174D" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>`;
+
+          case 'dino': // Khủng Long Xanh (#16A34A)
+            return `
+              <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Gai lưng khủng long màu vàng chanh -->
+                <polygon points="24,13 28,6 32,13" fill="#FACC15" stroke="#15803D" stroke-width="2" stroke-linejoin="round"/>
+                <polygon points="33,13 38,7 42,14" fill="#FACC15" stroke="#15803D" stroke-width="2" stroke-linejoin="round"/>
+                <polygon points="15,20 17,12 22,17" fill="#FACC15" stroke="#15803D" stroke-width="2" stroke-linejoin="round"/>
+                <!-- Đầu khủng long bầu bĩnh -->
+                <path d="M13 36 C13 20 22 14 33 14 C46 14 53 23 53 36 C53 49 45 55 32 55 C19 55 13 49 13 36 Z" fill="#4ADE80" stroke="#15803D" stroke-width="2.5"/>
+                <!-- Cằm/bụng màu xanh cốm sáng -->
+                <ellipse cx="32" cy="46" rx="14" ry="7.5" fill="#DCFCE7"/>
+                <!-- Đốm dễ thương -->
+                <circle cx="19" cy="26" r="2.5" fill="#22C55E"/>
+                <circle cx="46" cy="27" r="2.2" fill="#22C55E"/>
+                <!-- Mắt long lanh -->
+                <circle cx="24" cy="33" r="4" fill="#1E293B"/>
+                <circle cx="40" cy="33" r="4" fill="#1E293B"/>
+                <circle cx="22.8" cy="31.5" r="1.5" fill="#FFFFFF"/>
+                <circle cx="38.8" cy="31.5" r="1.5" fill="#FFFFFF"/>
+                <!-- Má hồng -->
+                <ellipse cx="18" cy="39" rx="3.5" ry="2.1" fill="#FDA4AF" opacity="0.8"/>
+                <ellipse cx="46" cy="39" rx="3.5" ry="2.1" fill="#FDA4AF" opacity="0.8"/>
+                <!-- Nụ cười tươi với 2 chiếc răng nhỏ xíu -->
+                <path d="M23 42 Q32 49 41 42" fill="none" stroke="#14532D" stroke-width="2.4" stroke-linecap="round"/>
+                <polygon points="27,44 29,47.5 31,44.5" fill="#FFFFFF"/>
+                <polygon points="33,44.5 35,47.5 37,44" fill="#FFFFFF"/>
+              </svg>`;
+
+          case 'dragon': // Rồng Đỏ (#EF4444)
+          default:
+            return `
+              <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Đôi cánh rồng nhỏ hai bên -->
+                <path d="M12 36 L4 27 L10 24 L15 30 Z" fill="#FCA5A5" stroke="#B91C1C" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M52 36 L60 27 L54 24 L49 30 Z" fill="#FCA5A5" stroke="#B91C1C" stroke-width="2" stroke-linejoin="round"/>
+                <!-- Cặp sừng vàng oai phong dễ thương -->
+                <path d="M20 20 Q15 10 21 8 Q25 12 26 18 Z" fill="#FDE047" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M44 20 Q49 10 43 8 Q39 12 38 18 Z" fill="#FDE047" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
+                <!-- Khuôn mặt rồng con -->
+                <ellipse cx="32" cy="36" rx="20" ry="18" fill="#F87171" stroke="#B91C1C" stroke-width="2.5"/>
+                <!-- Mõm rồng màu vàng kem -->
+                <ellipse cx="32" cy="43" rx="13" ry="8.5" fill="#FEF3C7"/>
+                <!-- Mắt sáng ngời -->
+                <circle cx="24" cy="32" r="3.9" fill="#1E293B"/>
+                <circle cx="40" cy="32" r="3.9" fill="#1E293B"/>
+                <circle cx="22.8" cy="30.6" r="1.5" fill="#FFFFFF"/>
+                <circle cx="38.8" cy="30.6" r="1.5" fill="#FFFFFF"/>
+                <!-- Lỗ mũi rồng nhỏ -->
+                <circle cx="28.5" cy="40" r="1.5" fill="#B91C1C"/>
+                <circle cx="35.5" cy="40" r="1.5" fill="#B91C1C"/>
+                <!-- Má hồng -->
+                <ellipse cx="17" cy="38" rx="3.4" ry="2" fill="#FECACA" opacity="0.85"/>
+                <ellipse cx="47" cy="38" rx="3.4" ry="2" fill="#FECACA" opacity="0.85"/>
+                <!-- Nụ cười thân thiện -->
+                <path d="M25 45 Q32 50 39 45" fill="none" stroke="#991B1B" stroke-width="2.3" stroke-linecap="round"/>
+              </svg>`;
+        }
+      }
+
+      /* =========================================================
+         2. DỮ LIỆU CỐT LÕI: 4 NHÂN VẬT, 20 Ô BÀN CỜ & 20 THẺ SỰ KIỆN
+         ========================================================= */
+      const STARTING_COINS = 1000;
+      const MAX_FUN_ROUNDS = 15;
+
+      const CHARACTER_CATALOG = [
+        { key: 'cat', defaultName: 'Mèo Cam', color: '#F97316', glow: 'rgba(249, 115, 22, 0.5)' },
+        { key: 'rabbit', defaultName: 'Thỏ Hồng', color: '#EC4899', glow: 'rgba(236, 72, 153, 0.5)' },
+        { key: 'dino', defaultName: 'Khủng Long Xanh', color: '#16A34A', glow: 'rgba(22, 163, 74, 0.5)' },
+        { key: 'dragon', defaultName: 'Rồng Đỏ', color: '#EF4444', glow: 'rgba(239, 68, 68, 0.5)' }
+      ];
+
+      // Vị trí (row, col) và cạnh ngoài (side) theo lưới 6x6 chiều kim đồng hồ
+      const TILE_LAYOUT = [
+        { r: 1, c: 1, side: 'top', cornerCls: 'corner-tl' },
+        { r: 1, c: 2, side: 'top' },
+        { r: 1, c: 3, side: 'top' },
+        { r: 1, c: 4, side: 'top' },
+        { r: 1, c: 5, side: 'top' },
+        { r: 1, c: 6, side: 'top', cornerCls: 'corner-tr' },
+        { r: 2, c: 6, side: 'right' },
+        { r: 3, c: 6, side: 'right' },
+        { r: 4, c: 6, side: 'right' },
+        { r: 5, c: 6, side: 'right' },
+        { r: 6, c: 6, side: 'bottom', cornerCls: 'corner-br' },
+        { r: 6, c: 5, side: 'bottom' },
+        { r: 6, c: 4, side: 'bottom' },
+        { r: 6, c: 3, side: 'bottom' },
+        { r: 6, c: 2, side: 'bottom' },
+        { r: 6, c: 1, side: 'bottom', cornerCls: 'corner-bl' },
+        { r: 5, c: 1, side: 'left' },
+        { r: 4, c: 1, side: 'left' },
+        { r: 3, c: 1, side: 'left' },
+        { r: 2, c: 1, side: 'left' }
+      ];
+
+      const BOARD_TILES = [
+        { id: 0, name: 'Xuất Phát', emoji: '🚩', type: 'start', corner: true, topLabel: 'GÓC #0', tag: '+200 🪙' },
+        { id: 1, name: 'Tiệm Bánh Quy', emoji: '🍪', type: 'shop', groupColor: '#FACC15', price: 100, rent: [50, 100, 150] },
+        { id: 2, name: 'Quầy Nước Cam', emoji: '🍊', type: 'shop', groupColor: '#FACC15', price: 100, rent: [50, 100, 150] },
+        { id: 3, name: 'Hộp Quà Bí Mật', emoji: '🎁', type: 'event', topLabel: 'SỰ KIỆN', tag: 'Mở quà' },
+        { id: 4, name: 'Tiệm Kem Tươi', emoji: '🍦', type: 'shop', groupColor: '#F472B6', price: 150, rent: [50, 100, 200] },
+        { id: 5, name: 'Trốn ngủ trưa bị mẹ phạt', emoji: '😠💤', type: 'nap', corner: true, topLabel: 'PHẠT #5', tag: 'Nghỉ 1 lượt' },
+        { id: 6, name: 'Quán Trà Sữa', emoji: '🧋', type: 'shop', groupColor: '#F472B6', price: 150, rent: [50, 100, 200] },
+        { id: 7, name: 'Nhà Sách Truyện Tranh', emoji: '📚', type: 'shop', groupColor: '#4ADE80', price: 200, rent: [100, 150, 250] },
+        { id: 8, name: 'Đi Tàu Hỏa Nhanh', emoji: '🚂', type: 'train', topLabel: 'TÀU NHANH', tag: 'Về đầu' },
+        { id: 9, name: 'Vườn Thú Mini', emoji: '🦒', type: 'shop', groupColor: '#4ADE80', price: 200, rent: [100, 150, 250] },
+        { id: 10, name: 'Công Viên Vui Chơi', emoji: '🎡', type: 'park', corner: true, topLabel: 'GÓC #10', tag: '+50 🪙' },
+        { id: 11, name: 'Cửa Hàng Đồ Chơi', emoji: '🧸', type: 'shop', groupColor: '#60A5FA', price: 250, rent: [100, 200, 300] },
+        { id: 12, name: 'Rạp Phim Hoạt Hình', emoji: '🎬', type: 'shop', groupColor: '#60A5FA', price: 250, rent: [100, 200, 300] },
+        { id: 13, name: 'Hộp Quà Bí Mật', emoji: '🎁', type: 'event', topLabel: 'SỰ KIỆN', tag: 'Mở quà' },
+        { id: 14, name: 'Rạp Xiếc Vui Nhộn', emoji: '🎪', type: 'shop', groupColor: '#A78BFA', price: 300, rent: [150, 250, 350] },
+        { id: 15, name: 'Trốn ngủ trưa bị mẹ phạt', emoji: '😠💤', type: 'nap', corner: true, topLabel: 'PHẠT #15', tag: 'Nghỉ 1 lượt' },
+        { id: 16, name: 'Công Viên Nước', emoji: '🌊', type: 'shop', groupColor: '#A78BFA', price: 300, rent: [150, 250, 350] },
+        { id: 17, name: 'Hộp Quà Bí Mật', emoji: '🎁', type: 'event', topLabel: 'SỰ KIỆN', tag: 'Mở quà' },
+        { id: 18, name: 'Lâu Đài Kẹo Ngọt', emoji: '🏰', type: 'shop', groupColor: '#F87171', price: 350, rent: [150, 300, 450] },
+        { id: 19, name: 'Đảo Kho Báu', emoji: '🏝️', type: 'shop', groupColor: '#F87171', price: 400, rent: [200, 350, 500] }
+      ];
+
+      // 10 Sự kiện Tốt + 10 Sự kiện Xấu
+      const EVENT_CARDS = [
+        // 10 THẺ TỐT
+        { kind: 'good', emoji: '💯', title: 'Điểm 10 chói lọi', text: 'Làm bài kiểm tra được điểm 10, ông bà thưởng +200 🪙!', effect: 'gain', amount: 200 },
+        { kind: 'good', emoji: '🧹', title: 'Bé chăm việc nhà', text: 'Tự giác dọn phòng sạch bong, mẹ thưởng +150 🪙!', effect: 'gain', amount: 150 },
+        { kind: 'good', emoji: '🎨', title: 'Vẽ tranh đạt giải', text: 'Đạt giải Nhất cuộc thi vẽ ở trường, nhận +200 🪙!', effect: 'gain', amount: 200 },
+        { kind: 'good', emoji: '💰', title: 'Nhặt được hộp xu', text: 'Nhặt được túi xu bí mật ở công viên, nhận +100 🪙!', effect: 'gain', amount: 100 },
+        { kind: 'good', emoji: '🎈', title: 'Giúp bạn tìm bóng bay', text: 'Giúp em nhỏ lấy lại quả bóng bay, được tặng +100 🪙!', effect: 'gain', amount: 100 },
+        { kind: 'good', emoji: '🍋', title: 'Quầy nước chanh đắt hàng', text: 'Bán nước chanh siêu ngon, thu lời +150 🪙!', effect: 'gain', amount: 150 },
+        { kind: 'good', emoji: '🥦', title: 'Ăn hết sạch rau xanh', text: 'Nhận huy chương bé ngoan kèm thưởng +100 🪙!', effect: 'gain', amount: 100 },
+        { kind: 'good', emoji: '🎂', title: 'Tiệc sinh nhật vui vẻ', text: 'Hôm nay là sinh nhật bạn! Mỗi người chơi khác mừng tuổi +50 🪙!', effect: 'collectAll', amount: 50 },
+        { kind: 'good', emoji: '🌪️', title: 'Cơn gió siêu tốc', text: 'Gặp cơn gió thần kỳ đẩy tiến thêm 2 bước!', effect: 'move', steps: 2 },
+        { kind: 'good', emoji: '🍬', title: 'Phép màu kẹo ngọt', text: 'May mắn cực độ! Bạn được tung xúc xắc thêm 1 lượt nữa!', effect: 'extraRoll' },
+
+        // 10 THẺ XẤU
+        { kind: 'bad', emoji: '📓', title: 'Quên làm bài tập', text: 'Tốn -100 🪙 mua vở mới để chép bài bù.', effect: 'pay', amount: 100 },
+        { kind: 'bad', emoji: '💡', title: 'Quên tắt đèn xem hoạt hình', text: 'Đóng tiền điện tháng này -100 🪙.', effect: 'pay', amount: 100 },
+        { kind: 'bad', emoji: '🧋', title: 'Làm đổ ly trà sữa', text: 'Tốn -50 🪙 mua khăn giấy lau sạch bàn.', effect: 'pay', amount: 50 },
+        { kind: 'bad', emoji: '🍦', title: 'Khao cả nhóm ăn kem', text: 'Vui quá nên mời mọi người ăn kem, trả cho mỗi người chơi khác 50 🪙.', effect: 'payAll', amount: 50 },
+        { kind: 'bad', emoji: '🍌', title: 'Trượt vỏ chuối', text: 'Bước nhầm vỏ chuối trơn trượt, bị lùi lại 2 bước!', effect: 'move', steps: -2 },
+        { kind: 'bad', emoji: '🧸', title: 'Quên cất đồ chơi', text: 'Bày đồ chơi khắp nhà, mẹ thu phí dọn hộ -150 🪙.', effect: 'pay', amount: 150 },
+        { kind: 'bad', emoji: '🦷', title: 'Ăn nhiều kẹo bị sâu răng', text: 'Đi khám bác sĩ nha khoa hết -150 🪙.', effect: 'pay', amount: 150 },
+        { kind: 'bad', emoji: '🪴', title: 'Lỡ làm vỡ chậu hoa', text: 'Đá bóng trúng chậu hoa ngoài sân, đền bù -100 🪙.', effect: 'pay', amount: 100 },
+        { kind: 'bad', emoji: '🦋', title: 'Mải đuổi theo bướm', text: 'Bị lạc đường một đoạn, phải lùi lại 3 bước!', effect: 'move', steps: -3 },
+        { kind: 'bad', emoji: '💸', title: 'Rơi túi xu dọc đường', text: 'Chạy nhanh quá làm rớt mất -50 🪙.', effect: 'pay', amount: 50 }
+      ];
+
+      const DICE_PIPS = {
+        1: [4],
+        2: [2, 6],
+        3: [2, 4, 6],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8]
+      };
+
+      /* =========================================================
+         3. BỘ TỔNG HỢP ÂM THANH VUI NHỘN (WEB AUDIO API TỐI ƯU IPADOS)
+         ========================================================= */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.unlocked = false;
+        }
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+            return this.ctx;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        // Mở khóa Web Audio API trên Safari iPadOS ngay cú chạm đầu tiên
+        unlock() {
+          if (this.unlocked) return;
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const buffer = ctx.createBuffer(1, 1, 22050);
+            const source = ctx.createBufferSource();
+            source.buffer = buffer;
+            source.connect(ctx.destination);
+            source.start(0);
+            if (ctx.state === 'suspended') {
+              ctx.resume().catch(() => {});
+            }
+            this.unlocked = true;
+          } catch (e) {}
+        }
+
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) this.playClick();
+          return this.enabled;
+        }
+
+        playTone(freqStart, freqEnd, dur, type = 'sine', vol = 0.18, delay = 0) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const t = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freqStart, t);
+            if (freqEnd !== freqStart) {
+              osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t + dur);
+            }
+            gain.gain.setValueAtTime(vol, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + dur + 0.02);
+          } catch (e) {}
+        }
+
+        playClick() {
+          this.playTone(540, 760, 0.06, 'sine', 0.14);
+        }
+
+        playDiceTick() {
+          this.playTone(320 + Math.random() * 240, 260, 0.045, 'triangle', 0.12);
+        }
+
+        playHop() {
+          this.playTone(360, 560, 0.09, 'sine', 0.16);
+        }
+
+        playCoin() {
+          this.playTone(880, 1175, 0.12, 'sine', 0.18, 0);
+          this.playTone(1175, 1568, 0.18, 'triangle', 0.16, 0.08);
+        }
+
+        playFanfare() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((f, idx) => {
+            this.playTone(f, f, idx === 3 ? 0.34 : 0.14, 'triangle', 0.18, idx * 0.1);
+          });
+        }
+
+        playPenalty() {
+          this.playTone(360, 250, 0.16, 'sawtooth', 0.1, 0);
+          this.playTone(250, 170, 0.24, 'sawtooth', 0.1, 0.15);
+        }
+
+        playGiftPop() {
+          this.playTone(280, 820, 0.16, 'sine', 0.2, 0);
+          this.playTone(620, 980, 0.14, 'triangle', 0.16, 0.12);
+        }
+
+        playGiftGood() {
+          const notes = [587.33, 739.99, 880, 1174.66];
+          notes.forEach((f, i) => {
+            this.playTone(f, f * 1.02, 0.18, 'triangle', 0.18, i * 0.08);
+          });
+        }
+
+        playGiftBad() {
+          this.playTone(440, 392, 0.18, 'sine', 0.18, 0);
+          this.playTone(392, 349, 0.18, 'sine', 0.18, 0.18);
+          this.playTone(349, 261, 0.36, 'triangle', 0.18, 0.36);
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      /* =========================================================
+         4. TRẠNG THÁI TRÒ CHƠI & THAM CHIẾU DOM
+         ========================================================= */
+      const el = {
+        boardGrid: document.getElementById('boardGrid'),
+        modeBadge: document.getElementById('modeBadge'),
+        turnBanner: document.getElementById('turnBanner'),
+        turnAvatar: document.getElementById('turnAvatar'),
+        turnText: document.getElementById('turnText'),
+        diceEl: document.getElementById('diceEl'),
+        btnRoll: document.getElementById('btnRoll'),
+        eventLog: document.getElementById('eventLog'),
+        roundCounter: document.getElementById('roundCounter'),
+        btnSound: document.getElementById('btnSound'),
+        btnRules: document.getElementById('btnRules'),
+        btnRestart: document.getElementById('btnRestart'),
+        playersPanel: document.getElementById('playersPanel'),
+        setupOverlay: document.getElementById('setupOverlay'),
+        playerCountGroup: document.getElementById('playerCountGroup'),
+        selectedCountLabel: document.getElementById('selectedCountLabel'),
+        charSelectGrid: document.getElementById('charSelectGrid'),
+        setupValidationMsg: document.getElementById('setupValidationMsg'),
+        gameModeGroup: document.getElementById('gameModeGroup'),
+        btnStartMatch: document.getElementById('btnStartMatch'),
+        actionOverlay: document.getElementById('actionOverlay'),
+        actionModalContent: document.getElementById('actionModalContent'),
+        rulesOverlay: document.getElementById('rulesOverlay'),
+        btnCloseRules: document.getElementById('btnCloseRules'),
+        restartOverlay: document.getElementById('restartOverlay'),
+        btnCancelRestart: document.getElementById('btnCancelRestart'),
+        btnConfirmRestart: document.getElementById('btnConfirmRestart'),
+        victoryOverlay: document.getElementById('victoryOverlay'),
+        victoryTitle: document.getElementById('victoryTitle'),
+        victorySubtitle: document.getElementById('victorySubtitle'),
+        podiumList: document.getElementById('podiumList'),
+        btnPlayNewGame: document.getElementById('btnPlayNewGame'),
+        confettiCanvas: document.getElementById('confettiCanvas')
+      };
+
+      // Trạng thái màn hình chọn nhân vật (Setup)
+      let setupTargetCount = 4;
+      let setupSelectedKeys = ['cat', 'rabbit', 'dino', 'dragon'];
+      let setupCustomNames = {};
+      let setupMode = 'fun';
+
+      // Trạng thái ván đấu
+      let players = [];
+      let tileOwners = {};
+      let currentPlayerIdx = 0;
+      let currentRound = 1;
+      let gameMode = 'fun';
+      let isBusy = false;
+      let grantExtraRoll = false;
+      let gameEnded = false;
+      let eventDeck = [];
+
+      /* =========================================================
+         5. HIỂN THỊ MÀN HÌNH CHỌN NGƯỜI CHƠI & NHÂN VẬT (SETUP)
+         ========================================================= */
+      function renderSetupScreen() {
+        // Cập nhật nút số lượng người chơi
+        el.playerCountGroup.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.classList.toggle('selected', Number(btn.dataset.count) === setupTargetCount);
+        });
+
+        // Cập nhật nút chế độ chơi
+        el.gameModeGroup.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.classList.toggle('selected', btn.dataset.mode === setupMode);
+        });
+
+        el.selectedCountLabel.textContent = `Đang chọn ${setupSelectedKeys.length} / ${setupTargetCount}`;
+
+        // Dựng lưới 4 thẻ nhân vật cho phép bật/tắt tự do & đổi tên
+        el.charSelectGrid.innerHTML = '';
+        CHARACTER_CATALOG.forEach((ch) => {
+          const orderIdx = setupSelectedKeys.indexOf(ch.key);
+          const isPicked = orderIdx >= 0;
+
+          const card = document.createElement('div');
+          card.className = 'char-pick-card' + (isPicked ? ' picked' : '');
+          card.style.setProperty('--pick-color', ch.color);
+          card.style.setProperty('--pick-glow', ch.glow);
+
+          const currentName = setupCustomNames[ch.key] !== undefined ? setupCustomNames[ch.key] : ch.defaultName;
+
+          card.innerHTML = `
+            <span class="pick-order-badge">Lượt ${orderIdx + 1}</span>
+            <span class="pick-check">${isPicked ? '✓' : ''}</span>
+            <div class="pick-svg-wrap">${getCharacterSVG(ch.key)}</div>
+            <input type="text" class="pick-name-input" maxlength="18" placeholder="${ch.defaultName}" />
+          `;
+
+          const input = card.querySelector('.pick-name-input');
+          input.value = currentName;
+          input.addEventListener('click', (e) => e.stopPropagation());
+          input.addEventListener('input', (e) => {
+            setupCustomNames[ch.key] = e.target.value;
+          });
+
+          card.addEventListener('click', () => {
+            sound.playClick();
+            const idx = setupSelectedKeys.indexOf(ch.key);
+            if (idx >= 0) {
+              setupSelectedKeys.splice(idx, 1);
+            } else {
+              if (setupSelectedKeys.length >= setupTargetCount) {
+                setupSelectedKeys.shift();
+              }
+              setupSelectedKeys.push(ch.key);
+            }
+            renderSetupScreen();
+          });
+
+          el.charSelectGrid.appendChild(card);
+        });
+
+        // Kiểm tra điều kiện hợp lệ để bật nút Bắt đầu
+        const isReady = setupSelectedKeys.length >= 2 && setupSelectedKeys.length === setupTargetCount;
+        el.btnStartMatch.disabled = !isReady;
+        if (!isReady) {
+          const remain = setupTargetCount - setupSelectedKeys.length;
+          el.setupValidationMsg.textContent = remain > 0
+            ? `Hãy chọn thêm ${remain} nhân vật nữa nhé!`
+            : `Vui lòng chọn đúng ${setupTargetCount} nhân vật!`;
+        } else {
+          el.setupValidationMsg.textContent = '';
+        }
+      }
+
+      /* =========================================================
+         6. TẠO DOM BÀN CỜ 20 Ô (FLEXBOX 3 TẦNG KHÔNG ĐÈ CHỮ + ICON NGOÀI Ô)
+         ========================================================= */
+      function buildBoardDOM() {
+        el.boardGrid.querySelectorAll('.tile').forEach((n) => n.remove());
+
+        BOARD_TILES.forEach((tile, idx) => {
+          const layout = TILE_LAYOUT[idx];
+          const div = document.createElement('div');
+          div.className = `tile side-${layout.side}`;
+          if (layout.cornerCls) div.classList.add(layout.cornerCls);
+          if (tile.corner) div.classList.add('tile-corner');
+          if (tile.type === 'event') div.classList.add('tile-event');
+          if (tile.type === 'train') div.classList.add('tile-train');
+          if (tile.type === 'nap') div.classList.add('tile-nap');
+
+          div.id = `tile-${tile.id}`;
+          div.style.gridRow = layout.r;
+          div.style.gridColumn = layout.c;
+
+          // Tầng 1: Thanh trên cùng (dải màu nhóm cho cửa hàng, hoặc dải nhạt cho ô đặc biệt)
+          const topBarHTML = tile.type === 'shop'
+            ? `<div class="tile-top-bar" id="tile-topbar-${tile.id}" style="background:${tile.groupColor};"></div>`
+            : `<div class="tile-top-bar special-bar" id="tile-topbar-${tile.id}">${tile.topLabel || ('#' + tile.id)}</div>`;
+
+          // Tầng 3: Thanh đáy cố định (giá mua hoặc hành động ô đặc biệt)
+          const bottomPillHTML = tile.type === 'shop'
+            ? `<div class="tile-bottom-pill" id="tile-bottom-${tile.id}">${tile.price} 🪙</div>`
+            : `<div class="tile-bottom-pill is-special" id="tile-bottom-${tile.id}">${tile.tag}</div>`;
+
+          div.innerHTML = `
+            <!-- Khung sáng bao trùm toàn bộ ô khi người chơi di chuyển/đứng tại đây -->
+            <div class="tile-move-frame" id="tile-frame-${tile.id}"></div>
+
+            <!-- Mặt trong của ô: 3 tầng Flexbox dọc tách biệt hoàn toàn -->
+            <div class="tile-surface" id="tile-surface-${tile.id}">
+              ${topBarHTML}
+              <div class="tile-middle">
+                <div class="tile-emoji">${tile.emoji}</div>
+                <div class="tile-name">${tile.name}</div>
+              </div>
+              <div class="tile-bottom-bar">
+                ${bottomPillHTML}
+              </div>
+            </div>
+
+            <!-- Vùng chứa quân cờ SVG cỡ lớn nằm BÊN NGOÀI Ô, PHÍA NGOÀI BÀN CỜ -->
+            <div class="tile-outer-tokens" id="tile-tokens-${tile.id}"></div>
+          `;
+
+          el.boardGrid.appendChild(div);
+        });
+      }
+
+      /* =========================================================
+         7. TIỆN ÍCH HIỂN THỊ & CẬP NHẬT GIAO DIỆN
+         ========================================================= */
+      function getPropertyValue(tileId) {
+        const info = tileOwners[tileId];
+        if (!info) return 0;
+        const tile = BOARD_TILES[tileId];
+        return Math.round(tile.price + (info.level - 1) * (tile.price * 0.5));
+      }
+
+      function getOwnedTileIds(playerId) {
+        return Object.keys(tileOwners)
+          .map(Number)
+          .filter((id) => tileOwners[id].ownerId === playerId);
+      }
+
+      function getNetWorth(player) {
+        const propSum = getOwnedTileIds(player.id).reduce((sum, id) => sum + getPropertyValue(id), 0);
+        return player.coins + propSum;
+      }
+
+      function getLevelIcons(level) {
+        if (level === 1) return '⭐';
+        if (level === 2) return '⭐⭐';
+        return '👑';
+      }
+
+      function escapeHtml(str) {
+        const d = document.createElement('div');
+        d.textContent = str;
+        return d.innerHTML;
+      }
+
+      function setLog(msg) {
+        el.eventLog.textContent = msg;
+      }
+
+      function showFloatingCoin(tileId, text, color = '#16a34a') {
+        const tileEl = document.getElementById(`tile-${tileId}`);
+        if (!tileEl) return;
+        const span = document.createElement('span');
+        span.className = 'float-coin';
+        span.textContent = text;
+        span.style.color = color;
+        tileEl.appendChild(span);
+        setTimeout(() => span.remove(), 1250);
+      }
+
+      function setDiceFace(val) {
+        const activePips = DICE_PIPS[val] || DICE_PIPS[1];
+        el.diceEl.querySelectorAll('.pip').forEach((pip) => {
+          const idx = Number(pip.dataset.pip);
+          pip.classList.toggle('on', activePips.includes(idx));
+        });
+      }
+
+      function updateThemeForCurrentPlayer() {
+        const p = players[currentPlayerIdx];
+        if (!p) return;
+        document.documentElement.style.setProperty('--active-color', p.color);
+        document.documentElement.style.setProperty('--active-glow', p.glow);
+
+        el.turnAvatar.innerHTML = getCharacterSVG(p.charKey);
+        el.turnText.textContent = `Lượt của ${p.name}!`;
+        el.btnRoll.textContent = `🎲 ${p.name} TUNG XÚC XẮC!`;
+        el.roundCounter.textContent = gameMode === 'fun'
+          ? `🗓️ Vòng ${Math.min(currentRound, MAX_FUN_ROUNDS)} / ${MAX_FUN_ROUNDS}`
+          : `🗓️ Vòng ${currentRound}`;
+        el.modeBadge.textContent = gameMode === 'fun' ? '🎉 Vui Nhộn' : '👑 Tỷ Phú';
+      }
+
+      function renderTilesOwnership() {
+        BOARD_TILES.forEach((tile) => {
+          if (tile.type !== 'shop') return;
+          const topBar = document.getElementById(`tile-topbar-${tile.id}`);
+          const bottomPill = document.getElementById(`tile-bottom-${tile.id}`);
+          const surface = document.getElementById(`tile-surface-${tile.id}`);
+          const info = tileOwners[tile.id];
+
+          if (info) {
+            const owner = players[info.ownerId];
+            // Tầng 1: Hiển thị màu chủ sở hữu + icon mini + số sao nâng cấp (không đè tiêu đề!)
+            topBar.style.background = owner.color;
+            topBar.innerHTML = `<span class="tile-owner-mini-svg">${getCharacterSVG(owner.charKey)}</span><span>${getLevelIcons(info.level)}</span>`;
+            surface.style.borderColor = owner.color;
+
+            // Tầng 3: Hiển thị tiền thuê gọn gàng ở đáy ô
+            bottomPill.textContent = `Thuê ${tile.rent[info.level - 1]} 🪙`;
+            bottomPill.style.background = '#f3f4f6';
+            bottomPill.style.borderColor = owner.color;
+            bottomPill.style.color = '#1f2937';
+          } else {
+            // Chưa có chủ: dải màu nhóm sạch sẽ + giá mua ở đáy ô
+            topBar.style.background = tile.groupColor;
+            topBar.innerHTML = '';
+            surface.style.borderColor = '#ead8e8';
+
+            bottomPill.textContent = `${tile.price} 🪙`;
+            bottomPill.style.background = '#fef3c7';
+            bottomPill.style.borderColor = '#fde68a';
+            bottomPill.style.color = '#b45309';
+          }
+        });
+      }
+
+      // Vẽ khung sáng bao trùm ô mà người chơi hiện tại đang bước qua / đang đứng
+      function updateMovingTileFrame(tileId, isStepFlash = false) {
+        const p = players[currentPlayerIdx];
+        BOARD_TILES.forEach((tile) => {
+          const tileEl = document.getElementById(`tile-${tile.id}`);
+          if (!tileEl) return;
+          tileEl.classList.remove('tile-has-frame', 'tile-step-flash');
+        });
+
+        if (!p || p.eliminated || gameEnded) return;
+        const targetTile = document.getElementById(`tile-${tileId}`);
+        if (targetTile) {
+          targetTile.style.setProperty('--frame-color', p.color);
+          targetTile.style.setProperty('--frame-glow', p.glow);
+          targetTile.classList.add('tile-has-frame');
+          if (isStepFlash) {
+            void targetTile.offsetWidth; // reset animation để nháy sắc nét từng bước
+            targetTile.classList.add('tile-step-flash');
+          }
+        }
+      }
+
+      function renderTokens() {
+        // Gom nhóm người chơi theo từng ô
+        const grouped = {};
+        BOARD_TILES.forEach((tile) => {
+          grouped[tile.id] = [];
+          const box = document.getElementById(`tile-tokens-${tile.id}`);
+          if (box) {
+            box.innerHTML = '';
+            box.classList.remove('multi-2', 'multi-3', 'multi-4');
+          }
+        });
+
+        players.forEach((p) => {
+          if (!p.eliminated) grouped[p.pos].push(p);
+        });
+
+        Object.keys(grouped).forEach((tileId) => {
+          const list = grouped[tileId];
+          if (list.length === 0) return;
+          const box = document.getElementById(`tile-tokens-${tileId}`);
+          if (!box) return;
+          if (list.length >= 2) box.classList.add(`multi-${list.length}`);
+
+          list.forEach((p) => {
+            const token = document.createElement('div');
+            token.className = 'pawn' + (p.id === currentPlayerIdx && !gameEnded ? ' pawn-active' : '');
+            token.style.setProperty('--pawn-color', p.color);
+            token.innerHTML = getCharacterSVG(p.charKey);
+            token.title = p.name;
+            box.appendChild(token);
+          });
+        });
+
+        // Luôn giữ khung sáng bao trùm ô người chơi hiện tại đang đứng
+        const curr = players[currentPlayerIdx];
+        if (curr && !curr.eliminated && !gameEnded) {
+          updateMovingTileFrame(curr.pos, false);
+        }
+      }
+
+      function renderPlayerCards() {
+        el.playersPanel.innerHTML = '';
+        players.forEach((p) => {
+          const isCurrent = p.id === currentPlayerIdx && !gameEnded;
+          const ownedCount = getOwnedTileIds(p.id).length;
+          const netWorth = getNetWorth(p);
+
+          const card = document.createElement('div');
+          card.className = 'player-card' + (isCurrent ? ' active' : '') + (p.eliminated ? ' eliminated' : '');
+          card.style.setProperty('--card-color', p.color);
+          card.style.setProperty('--card-glow', p.glow);
+
+          let statusText = `📍 ${BOARD_TILES[p.pos].name}`;
+          if (p.eliminated) {
+            statusText = '📣 Nghỉ cổ vũ cho các bạn';
+          } else if (p.skipTurns > 0) {
+            statusText = `😴 Đang ngủ bù (nghỉ ${p.skipTurns} lượt)`;
+          }
+
+          card.innerHTML = `
+            ${isCurrent ? '<div class="turn-badge">⭐ ĐANG TỚI LƯỢT</div>' : ''}
+            <div class="p-head">
+              <div class="p-avatar">${getCharacterSVG(p.charKey)}</div>
+              <div class="p-name-wrap">
+                <div class="p-name"></div>
+                <div class="p-status"></div>
+              </div>
+            </div>
+            <div class="p-stats">
+              <div class="p-stat">
+                <div class="p-stat-val coins">${p.coins} 🪙</div>
+                <div class="p-stat-lbl">Xu mặt</div>
+              </div>
+              <div class="p-stat">
+                <div class="p-stat-val">🏪 ${ownedCount}</div>
+                <div class="p-stat-lbl">Cửa hàng</div>
+              </div>
+              <div class="p-stat">
+                <div class="p-stat-val">${netWorth}</div>
+                <div class="p-stat-lbl">Tài sản</div>
+              </div>
+            </div>
+          `;
+          card.querySelector('.p-name').textContent = p.name;
+          card.querySelector('.p-status').textContent = statusText;
+          el.playersPanel.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        updateThemeForCurrentPlayer();
+        renderTilesOwnership();
+        renderTokens();
+        renderPlayerCards();
+      }
+
+      /* =========================================================
+         8. HỆ THỐNG MODAL HÀNH ĐỘNG & MODAL MỞ HỘP QUÀ TƯƠNG TÁC
+         ========================================================= */
+      function showActionModal({ emoji, title, bodyHTML, buttons }) {
+        return new Promise((resolve) => {
+          el.actionModalContent.innerHTML = `
+            <div class="modal-emoji">${emoji}</div>
+            <h2 class="modal-title">${title}</h2>
+            <div class="modal-desc">${bodyHTML}</div>
+            <div class="btn-stack" id="modalBtnGroup"></div>
+          `;
+
+          const btnGroup = el.actionModalContent.querySelector('#modalBtnGroup');
+          buttons.forEach((b) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `btn ${b.cls || 'btn-pink'}`;
+            btn.textContent = b.label;
+            if (b.disabled) btn.disabled = true;
+            btn.addEventListener('click', () => {
+              sound.playClick();
+              el.actionOverlay.classList.add('hidden');
+              resolve(b.value);
+            });
+            btnGroup.appendChild(btn);
+          });
+
+          el.actionOverlay.classList.remove('hidden');
+        });
+      }
+
+      // MODAL TƯƠNG TÁC BẤM ĐỂ MỞ HỘP QUÀ BÍ MẬT -> HIỆU ỨNG VUI / BUỒN
+      function showMysteryGiftModal(player, card) {
+        return new Promise((resolve) => {
+          // Bước 1: Hiện hộp quà rung lắc chờ bé bấm mở
+          el.actionModalContent.innerHTML = `
+            <h2 class="modal-title">🎁 Hộp Quà Bí Mật!</h2>
+            <p class="modal-desc"><b>${escapeHtml(player.name)}</b> ơi, bấm vào hộp quà để mở xem bên trong có gì bất ngờ nhé!</p>
+            <div class="gift-stage">
+              <button type="button" class="gift-box-btn" id="interactiveGiftBox" aria-label="Bấm để mở hộp quà">
+                <div class="gift-lid">
+                  <div class="gift-bow"><span></span><span></span></div>
+                </div>
+                <div class="gift-body">
+                  <span class="gift-question">?</span>
+                </div>
+              </button>
+            </div>
+            <button type="button" class="btn btn-amber" id="btnOpenGiftNow">🎁 MỞ QUÀ NGAY!</button>
+          `;
+
+          el.actionOverlay.classList.remove('hidden');
+
+          let opened = false;
+          const triggerOpen = async () => {
+            if (opened) return;
+            opened = true;
+
+            const giftBoxEl = document.getElementById('interactiveGiftBox');
+            const openBtn = document.getElementById('btnOpenGiftNow');
+            if (openBtn) openBtn.disabled = true;
+            if (giftBoxEl) giftBoxEl.classList.add('opening');
+
+            sound.playGiftPop();
+            await sleep(400);
+
+            // Bước 2: Lật mở thẻ với hiệu ứng VUI (thẻ tốt) hoặc BUỒN (thẻ xấu)
+            const isGood = card.kind === 'good';
+            if (isGood) {
+              sound.playGiftGood();
+            } else {
+              sound.playGiftBad();
+            }
+
+            // Tạo hiệu ứng trang trí động trong thẻ
+            let fxHTML = '';
+            if (isGood) {
+              const sparks = ['✨', '🌟', '🎉', '🎊', '⭐', '💖', '✨', '🌟'];
+              fxHTML = sparks.map((icon, i) => {
+                const left = 8 + i * 11.5;
+                const delay = (i * 0.18).toFixed(2);
+                const top = 35 + (i % 3) * 20;
+                return `<span class="fx-spark" style="left:${left}%; top:${top}%; animation-delay:${delay}s;">${icon}</span>`;
+              }).join('');
+            } else {
+              let drops = '';
+              for (let i = 0; i < 14; i++) {
+                const left = 5 + i * 6.8;
+                const delay = (Math.random() * 0.9).toFixed(2);
+                const dur = (0.75 + Math.random() * 0.4).toFixed(2);
+                drops += `<span class="fx-rain" style="left:${left}%; animation-delay:${delay}s; animation-duration:${dur}s;"></span>`;
+              }
+              fxHTML = `
+                <span class="fx-cloud" style="left:10%;">☁️</span>
+                <span class="fx-cloud" style="right:10%; animation-delay:0.6s;">🌧️</span>
+                ${drops}
+              `;
+            }
+
+            el.actionModalContent.innerHTML = `
+              <div class="event-reveal-wrap ${card.kind}">
+                <div class="fx-layer">${fxHTML}</div>
+                <div class="reveal-badge">${isGood ? '🎉 THẺ MAY MẮN!' : '😢💦 ÔI KHÔNG, THẺ PHẠT VUI!'}</div>
+                <div><span class="reveal-emoji">${card.emoji}</span></div>
+                <div class="reveal-title">${card.title}</div>
+                <div class="reveal-text">${card.text}</div>
+              </div>
+              <button type="button" class="btn ${isGood ? 'btn-green' : 'btn-slate'}" id="btnConfirmGiftCard">
+                ${isGood ? '🥳 Tuyệt vời! Nhận ngay!' : '😅 Hic, chấp nhận luôn!'}
+              </button>
+            `;
+
+            document.getElementById('btnConfirmGiftCard').addEventListener('click', () => {
+              sound.playClick();
+              el.actionOverlay.classList.add('hidden');
+              resolve();
+            });
+          };
+
+          document.getElementById('interactiveGiftBox').addEventListener('click', triggerOpen);
+          document.getElementById('btnOpenGiftNow').addEventListener('click', triggerOpen);
+        });
+      }
+
+      /* =========================================================
+         9. XỬ LÝ THANH TOÁN & BÁN CỬA HÀNG TỰ ĐỘNG KHI THIẾU XU
+         ========================================================= */
+      async function chargePlayer(player, amount, recipient = null, reason = '') {
+        let soldLog = [];
+
+        while (player.coins < amount) {
+          const ownedIds = getOwnedTileIds(player.id);
+          if (ownedIds.length === 0) break;
+
+          ownedIds.sort((a, b) => getPropertyValue(a) - getPropertyValue(b));
+          const sellId = ownedIds[0];
+          const refund = Math.round(getPropertyValue(sellId) * 0.5);
+          delete tileOwners[sellId];
+          player.coins += refund;
+          soldLog.push(`${BOARD_TILES[sellId].name} (+${refund}🪙)`);
+        }
+
+        const actualPaid = Math.min(player.coins, amount);
+        player.coins -= actualPaid;
+        if (recipient) {
+          recipient.coins += actualPaid;
+          showFloatingCoin(recipient.pos, `+${actualPaid} 🪙`, '#16a34a');
+        }
+        showFloatingCoin(player.pos, `-${actualPaid} 🪙`, '#e11d48');
+        renderAll();
+
+        if (soldLog.length > 0) {
+          await showActionModal({
+            emoji: '🏪',
+            title: 'Bán Cửa Hàng Hỗ Trợ!',
+            bodyHTML: `<b>${escapeHtml(player.name)}</b> không đủ xu mặt để ${reason}, hệ thống đã tự động bán: <b>${soldLog.join(', ')}</b> để thanh toán nhé!`,
+            buttons: [{ label: '👍 Tiếp tục', cls: 'btn-amber', value: 'ok' }]
+          });
+        }
+
+        if (actualPaid < amount && getOwnedTileIds(player.id).length === 0) {
+          player.coins = 0;
+          player.eliminated = true;
+          sound.playPenalty();
+          renderAll();
+          await showActionModal({
+            emoji: '📣',
+            title: `${escapeHtml(player.name)} Sang Cổ Vũ Nhé!`,
+            bodyHTML: `<b>${escapeHtml(player.name)}</b> đã hết xu và cửa hàng rồi. Hãy ở lại cổ vũ thật nhiệt tình cho các bạn còn lại nhé! 🎉`,
+            buttons: [{ label: '💖 Cố lên các bạn!', cls: 'btn-pink', value: 'ok' }]
+          });
+        }
+
+        return actualPaid;
+      }
+
+      /* =========================================================
+         10. TUNG XÚC XẮC & DI CHUYỂN TỪNG BƯỚC (KÈM KHUNG BAO TRÙM Ô)
+         ========================================================= */
+      function sleep(ms) {
+        return new Promise((r) => setTimeout(r, ms));
+      }
+
+      function drawNextEventCard() {
+        if (eventDeck.length === 0) {
+          eventDeck = [...EVENT_CARDS];
+          for (let i = eventDeck.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [eventDeck[i], eventDeck[j]] = [eventDeck[j], eventDeck[i]];
+          }
+        }
+        return eventDeck.pop();
+      }
+
+      async function handleRollClick() {
+        if (isBusy || gameEnded) return;
+        const player = players[currentPlayerIdx];
+        if (!player || player.eliminated) return;
+
+        isBusy = true;
+        el.btnRoll.disabled = true;
+        grantExtraRoll = false;
+
+        el.diceEl.classList.add('rolling');
+        setLog(`🎲 ${player.name} đang tung xúc xắc...`);
+
+        const finalRoll = 1 + Math.floor(Math.random() * 6);
+        for (let i = 0; i < 9; i++) {
+          setDiceFace(1 + Math.floor(Math.random() * 6));
+          sound.playDiceTick();
+          await sleep(70);
+        }
+
+        el.diceEl.classList.remove('rolling');
+        setDiceFace(finalRoll);
+        setLog(`🎲 ${player.name} tung được số ${finalRoll}!`);
+        await sleep(240);
+
+        await movePlayerSteps(player, finalRoll, true);
+        await resolveTile(player, 0);
+
+        if (checkVictoryCondition()) {
+          isBusy = false;
+          return;
+        }
+
+        if (grantExtraRoll && !player.eliminated && player.skipTurns === 0) {
+          grantExtraRoll = false;
+          setLog(`🍬 ${player.name} được tung xúc xắc thêm 1 lượt nữa!`);
+          isBusy = false;
+          el.btnRoll.disabled = false;
+          renderAll();
+          return;
+        }
+
+        await advanceToNextPlayer();
+      }
+
+      async function movePlayerSteps(player, steps, triggerStartBonus = true) {
+        const dir = steps >= 0 ? 1 : -1;
+        const count = Math.abs(steps);
+
+        for (let i = 0; i < count; i++) {
+          player.pos = (player.pos + dir + BOARD_TILES.length) % BOARD_TILES.length;
+          sound.playHop();
+          renderTokens();
+          // Vẽ khung sáng nổi bật bao trùm ô đang bước qua
+          updateMovingTileFrame(player.pos, true);
+
+          if (dir === 1 && player.pos === 0 && triggerStartBonus) {
+            player.coins += 200;
+            sound.playCoin();
+            showFloatingCoin(0, '+200 🪙', '#16a34a');
+            setLog(`🚩 ${player.name} qua ô Xuất Phát, nhận ngay +200 🪙!`);
+            renderPlayerCards();
+          }
+
+          await sleep(260);
+        }
+      }
+
+      /* =========================================================
+         11. XỬ LÝ TỪNG LOẠI Ô KHI DỪNG LẠI
+         ========================================================= */
+      async function resolveTile(player, chainDepth) {
+        const tile = BOARD_TILES[player.pos];
+        renderAll();
+
+        // 1. Xuất phát
+        if (tile.type === 'start') {
+          setLog(`🚩 ${player.name} dừng ngay tại ô Xuất Phát (+200 🪙)!`);
+          return;
+        }
+
+        // 2. Công Viên Vui Chơi
+        if (tile.type === 'park') {
+          player.coins += 50;
+          sound.playCoin();
+          showFloatingCoin(tile.id, '+50 🪙', '#16a34a');
+          renderPlayerCards();
+          setLog(`🎡 ${player.name} nghỉ mát ở Công Viên Vui Chơi và nhận lì xì +50 🪙!`);
+          await showActionModal({
+            emoji: '🎡',
+            title: 'Công Viên Vui Chơi!',
+            bodyHTML: `<b>${escapeHtml(player.name)}</b> được nghỉ ngơi miễn phí và nhận lì xì <b>+50 🪙</b> thật vui!`,
+            buttons: [{ label: '🥳 Tuyệt vời!', cls: 'btn-green', value: 'ok' }]
+          });
+          return;
+        }
+
+        // 3. Đi Tàu Hỏa Nhanh -> Về Xuất Phát +200 Xu
+        if (tile.type === 'train') {
+          sound.playFanfare();
+          setLog(`🚂 ${player.name} lên Tàu Hỏa Nhanh bay thẳng về Xuất Phát!`);
+          await showActionModal({
+            emoji: '🚂',
+            title: 'Đi Tàu Hỏa Nhanh!',
+            bodyHTML: `Tu tu xình xịch! <b>${escapeHtml(player.name)}</b> bay thẳng về ô <b>Xuất Phát 🚩</b> và nhận ngay <b>+200 🪙</b>!`,
+            buttons: [{ label: '🚀 Lên tàu ngay!', cls: 'btn-blue', value: 'go' }]
+          });
+
+          player.pos = 0;
+          player.coins += 200;
+          sound.playCoin();
+          renderAll();
+          updateMovingTileFrame(0, true);
+          showFloatingCoin(0, '+200 🪙', '#16a34a');
+          return;
+        }
+
+        // 4. Trốn ngủ trưa bị mẹ phạt (BỎ HOÀN TOÀN LUẬT TRẢ XU BYPASS!)
+        if (tile.type === 'nap') {
+          sound.playPenalty();
+          player.skipTurns = 1;
+          renderAll();
+          setLog(`😠💤 ${player.name} trốn ngủ trưa bị mẹ phạt — phải nằm ngủ bù nghỉ 1 lượt!`);
+
+          await showActionModal({
+            emoji: '😠💤',
+            title: 'Trốn Ngủ Trưa Bị Mẹ Phạt!',
+            bodyHTML: `Ui chao! <b>${escapeHtml(player.name)}</b> bị mẹ phát hiện trốn ngủ trưa rồi.<br>Bé phải ngoan ngoãn nằm ngủ bù và <b>nghỉ 1 lượt tiếp theo</b> nhé!`,
+            buttons: [{ label: 'Vâng ạ, đi ngủ bù 😴', cls: 'btn-amber', value: 'sleep' }]
+          });
+          return;
+        }
+
+        // 5. Hộp Quà Bí Mật -> Bấm để mở với hiệu ứng Vui / Buồn
+        if (tile.type === 'event') {
+          const card = drawNextEventCard();
+          setLog(`🎁 ${player.name} gặp Hộp Quà Bí Mật! Hãy bấm để mở quà nhé!`);
+          await showMysteryGiftModal(player, card);
+          setLog(`🎁 ${player.name} mở được thẻ: ${card.title}!`);
+          await applyEventCard(player, card, chainDepth);
+          return;
+        }
+
+        // 6. Cửa Hàng (Mua / Nâng cấp / Trả tiền thuê)
+        if (tile.type === 'shop') {
+          const ownerInfo = tileOwners[tile.id];
+
+          // 6a. Chưa có chủ
+          if (!ownerInfo) {
+            const canBuy = player.coins >= tile.price;
+            const choice = await showActionModal({
+              emoji: tile.emoji,
+              title: tile.name,
+              bodyHTML: `
+                Cửa hàng xinh xắn này chưa có chủ! <b>${escapeHtml(player.name)}</b> có muốn mua không?
+                <div class="shop-preview">
+                  <div class="shop-preview-row"><span>Giá mua cửa hàng:</span><span>${tile.price} 🪙</span></div>
+                  <div class="shop-preview-row"><span>Tiền thuê Cấp 1 ⭐:</span><span>${tile.rent[0]} 🪙</span></div>
+                  <div class="shop-preview-row"><span>Tiền thuê Cấp 2 ⭐⭐:</span><span>${tile.rent[1]} 🪙</span></div>
+                  <div class="shop-preview-row"><span>Tiền thuê Cấp 3 👑:</span><span>${tile.rent[2]} 🪙</span></div>
+                </div>
+              `,
+              buttons: [
+                {
+                  label: canBuy ? `🛒 Mua ngay (-${tile.price} 🪙)` : `🛒 Chưa đủ ${tile.price} 🪙`,
+                  cls: 'btn-green',
+                  value: 'buy',
+                  disabled: !canBuy
+                },
+                { label: '➡️ Bỏ qua', cls: 'btn-ghost', value: 'skip' }
+              ]
+            });
+
+            if (choice === 'buy' && player.coins >= tile.price) {
+              player.coins -= tile.price;
+              tileOwners[tile.id] = { ownerId: player.id, level: 1 };
+              sound.playCoin();
+              showFloatingCoin(tile.id, `-${tile.price} 🪙`, '#2563eb');
+              setLog(`🏪 ${player.name} đã mua ${tile.name} với giá ${tile.price} 🪙!`);
+              renderAll();
+            } else {
+              setLog(`${player.name} ghé thăm ${tile.name} rồi đi tiếp.`);
+            }
+            return;
+          }
+
+          // 6b. Cửa hàng của chính mình -> Nâng cấp
+          if (ownerInfo.ownerId === player.id) {
+            if (ownerInfo.level >= 3) {
+              setLog(`👑 ${player.name} ghé thăm ${tile.name} đã đạt cấp tối đa!`);
+              return;
+            }
+            const upgradeCost = Math.round(tile.price * 0.5);
+            const nextLevel = ownerInfo.level + 1;
+            const canUpgrade = player.coins >= upgradeCost;
+
+            const choice = await showActionModal({
+              emoji: tile.emoji,
+              title: `Nâng Cấp ${tile.name}?`,
+              bodyHTML: `
+                Chào mừng ông chủ <b>${escapeHtml(player.name)}</b>! Nâng cấp cửa hàng lên <b>Cấp ${nextLevel} ${getLevelIcons(nextLevel)}</b> nhé?
+                <div class="shop-preview">
+                  <div class="shop-preview-row"><span>Chi phí nâng cấp:</span><span>${upgradeCost} 🪙</span></div>
+                  <div class="shop-preview-row"><span>Tiền thuê hiện tại:</span><span>${tile.rent[ownerInfo.level - 1]} 🪙</span></div>
+                  <div class="shop-preview-row"><span>Tiền thuê sau nâng cấp:</span><span style="color:#16a34a;">${tile.rent[nextLevel - 1]} 🪙</span></div>
+                </div>
+              `,
+              buttons: [
+                {
+                  label: canUpgrade ? `⬆️ Nâng cấp (-${upgradeCost} 🪙)` : `⬆️ Chưa đủ ${upgradeCost} 🪙`,
+                  cls: 'btn-amber',
+                  value: 'upgrade',
+                  disabled: !canUpgrade
+                },
+                { label: '➡️ Để lần sau', cls: 'btn-ghost', value: 'skip' }
+              ]
+            });
+
+            if (choice === 'upgrade' && player.coins >= upgradeCost) {
+              player.coins -= upgradeCost;
+              ownerInfo.level = nextLevel;
+              sound.playFanfare();
+              showFloatingCoin(tile.id, `Lên ${getLevelIcons(nextLevel)}`, '#d97706');
+              setLog(`✨ ${player.name} nâng cấp ${tile.name} lên Cấp ${nextLevel} ${getLevelIcons(nextLevel)}!`);
+              renderAll();
+            }
+            return;
+          }
+
+          // 6c. Cửa hàng của người chơi khác -> Trả tiền thuê
+          const owner = players[ownerInfo.ownerId];
+          if (owner.eliminated) return;
+
+          const rentAmount = tile.rent[ownerInfo.level - 1];
+          sound.playPenalty();
+          setLog(`💸 ${player.name} ghé ${tile.name} của ${owner.name}, trả tiền thuê ${rentAmount} 🪙!`);
+
+          await showActionModal({
+            emoji: tile.emoji,
+            title: `Ghé Thăm ${tile.name}!`,
+            bodyHTML: `Đây là cửa hàng Cấp ${ownerInfo.level} ${getLevelIcons(ownerInfo.level)} của <b>${escapeHtml(owner.name)}</b>.<br><b>${escapeHtml(player.name)}</b> cần trả tiền thuê là <b style="color:#e11d48;">${rentAmount} 🪙</b>!`,
+            buttons: [{ label: `💸 Trả ${rentAmount} 🪙`, cls: 'btn-pink', value: 'pay' }]
+          });
+
+          await chargePlayer(player, rentAmount, owner, `trả tiền thuê cho ${owner.name}`);
+        }
+      }
+
+      async function applyEventCard(player, card, chainDepth) {
+        if (card.effect === 'gain') {
+          player.coins += card.amount;
+          showFloatingCoin(player.pos, `+${card.amount} 🪙`, '#16a34a');
+          renderAll();
+        } else if (card.effect === 'pay') {
+          await chargePlayer(player, card.amount, null, 'đóng phí sự kiện');
+        } else if (card.effect === 'collectAll') {
+          const others = players.filter((p) => p.id !== player.id && !p.eliminated);
+          for (const other of others) {
+            await chargePlayer(other, card.amount, player, `mừng sinh nhật ${player.name}`);
+          }
+          renderAll();
+        } else if (card.effect === 'payAll') {
+          const others = players.filter((p) => p.id !== player.id && !p.eliminated);
+          for (const other of others) {
+            if (player.eliminated) break;
+            await chargePlayer(player, card.amount, other, `khao kem ${other.name}`);
+          }
+          renderAll();
+        } else if (card.effect === 'extraRoll') {
+          grantExtraRoll = true;
+        } else if (card.effect === 'move') {
+          await movePlayerSteps(player, card.steps, card.steps > 0);
+          if (chainDepth < 2) {
+            await resolveTile(player, chainDepth + 1);
+          }
+        }
+      }
+
+      /* =========================================================
+         12. CHUYỂN LƯỢT & BỤC TRAO CÚP CHIẾN THẮNG
+         ========================================================= */
+      async function advanceToNextPlayer() {
+        const total = players.length;
+        let nextIdx = currentPlayerIdx;
+        let safety = 0;
+
+        while (safety < total * 3) {
+          safety++;
+          const prevIdx = nextIdx;
+          nextIdx = (nextIdx + 1) % total;
+
+          if (nextIdx <= prevIdx) {
+            currentRound++;
+            if (gameMode === 'fun' && currentRound > MAX_FUN_ROUNDS) {
+              triggerVictory('Hết 15 vòng chơi siêu vui nhộn!');
+              return;
+            }
+          }
+
+          const candidate = players[nextIdx];
+          if (candidate.eliminated) continue;
+
+          if (candidate.skipTurns > 0) {
+            candidate.skipTurns--;
+            currentPlayerIdx = nextIdx;
+            renderAll();
+            setLog(`😴 ${candidate.name} đang nằm ngủ bù nên nghỉ lượt này!`);
+            await showActionModal({
+              emoji: '😴',
+              title: `${escapeHtml(candidate.name)} Đang Ngủ Bù!`,
+              bodyHTML: `<b>${escapeHtml(candidate.name)}</b> đang ngủ trưa thật ngoan nên nghỉ lượt này. Lượt sau sẽ dậy chơi tiếp nhé!`,
+              buttons: [{ label: '➡️ Chuyển sang bạn kế tiếp', cls: 'btn-amber', value: 'ok' }]
+            });
+            continue;
+          }
+
+          currentPlayerIdx = nextIdx;
+          break;
+        }
+
+        if (checkVictoryCondition()) return;
+
+        isBusy = false;
+        el.btnRoll.disabled = false;
+        renderAll();
+        const curr = players[currentPlayerIdx];
+        setLog(`⭐ Đến lượt ${curr.name}! Hãy bấm TUNG XÚC XẮC nhé!`);
+      }
+
+      function checkVictoryCondition() {
+        const alive = players.filter((p) => !p.eliminated);
+        if (alive.length <= 1) {
+          const winner = alive[0];
+          triggerVictory(winner ? `${winner.name} là tỷ phú cuối cùng trụ vững!` : 'Ván chơi đã kết thúc!');
+          return true;
+        }
+        return false;
+      }
+
+      function triggerVictory(subtitle) {
+        gameEnded = true;
+        isBusy = true;
+        el.btnRoll.disabled = true;
+        sound.playFanfare();
+
+        const ranked = [...players].sort((a, b) => getNetWorth(b) - getNetWorth(a));
+        const champ = ranked[0];
+        el.victoryTitle.textContent = `🎉 ${champ.name} Chiến Thắng!`;
+        el.victorySubtitle.textContent = subtitle;
+
+        const medals = ['🥇', '🥈', '🥉', '🏅'];
+        el.podiumList.innerHTML = '';
+        ranked.forEach((p, idx) => {
+          const row = document.createElement('div');
+          row.className = `podium-row rank-${idx + 1}`;
+          const shops = getOwnedTileIds(p.id).length;
+          row.innerHTML = `
+            <div class="podium-medal">${medals[idx] || '🏅'}</div>
+            <div class="p-avatar" style="--card-color:${p.color}; width:44px; height:44px;">${getCharacterSVG(p.charKey)}</div>
+            <div class="podium-info">
+              <div class="podium-name"></div>
+              <div class="podium-sub">Xu mặt: ${p.coins} 🪙 · Cửa hàng: ${shops}</div>
+            </div>
+            <div class="podium-total">${getNetWorth(p)} 🪙</div>
+          `;
+          row.querySelector('.podium-name').textContent = p.name;
+          el.podiumList.appendChild(row);
+        });
+
+        renderAll();
+        el.victoryOverlay.classList.remove('hidden');
+        launchConfetti();
+      }
+
+      /* =========================================================
+         13. HIỆU ỨNG PHÁO GIẤY TỔNG KẾT (CANVAS)
+         ========================================================= */
+      let confettiParticles = [];
+      let confettiAnimId = null;
+
+      function launchConfetti() {
+        const c = el.confettiCanvas;
+        const cctx = c.getContext('2d');
+        c.width = window.innerWidth;
+        c.height = window.innerHeight;
+
+        const colors = ['#F97316', '#EC4899', '#16A34A', '#EF4444', '#FACC15', '#38BDF8'];
+        confettiParticles = [];
+        for (let i = 0; i < 120; i++) {
+          confettiParticles.push({
+            x: Math.random() * c.width,
+            y: -20 - Math.random() * c.height * 0.6,
+            w: 7 + Math.random() * 6,
+            h: 5 + Math.random() * 5,
+            vx: (Math.random() - 0.5) * 150,
+            vy: 140 + Math.random() * 210,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 9,
+            color: colors[i % colors.length]
+          });
+        }
+
+        let lastT = performance.now();
+        function frame(now) {
+          const dt = Math.min((now - lastT) / 1000, 0.05);
+          lastT = now;
+          cctx.clearRect(0, 0, c.width, c.height);
+
+          let alive = 0;
+          confettiParticles.forEach((p) => {
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += p.vRot * dt;
+            if (p.y < c.height + 30) {
+              alive++;
+              cctx.save();
+              cctx.translate(p.x, p.y);
+              cctx.rotate(p.rot);
+              cctx.fillStyle = p.color;
+              cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              cctx.restore();
+            }
+          });
+
+          if (alive > 0 && !el.victoryOverlay.classList.contains('hidden')) {
+            confettiAnimId = requestAnimationFrame(frame);
+          } else {
+            cctx.clearRect(0, 0, c.width, c.height);
+          }
+        }
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = requestAnimationFrame(frame);
+      }
+
+      /* =========================================================
+         14. BẮT ĐẦU VÁN MỚI & GẮN SỰ KIỆN
+         ========================================================= */
+      function startNewMatch() {
+        if (setupSelectedKeys.length < 2 || setupSelectedKeys.length !== setupTargetCount) return;
+
+        players = setupSelectedKeys.map((key, idx) => {
+          const meta = CHARACTER_CATALOG.find((c) => c.key === key);
+          const customName = (setupCustomNames[key] || '').trim();
+          return {
+            id: idx,
+            charKey: meta.key,
+            name: customName || meta.defaultName,
+            color: meta.color,
+            glow: meta.glow,
+            coins: STARTING_COINS,
+            pos: 0,
+            skipTurns: 0,
+            eliminated: false
+          };
+        });
+
+        tileOwners = {};
+        currentPlayerIdx = 0;
+        currentRound = 1;
+        gameMode = setupMode;
+        isBusy = false;
+        grantExtraRoll = false;
+        gameEnded = false;
+        eventDeck = [];
+
+        el.setupOverlay.classList.add('hidden');
+        el.victoryOverlay.classList.add('hidden');
+        el.btnRoll.disabled = false;
+        setDiceFace(6);
+        renderAll();
+        setLog(`🎉 Ván mới bắt đầu! Đến lượt ${players[0].name} tung xúc xắc!`);
+        sound.playFanfare();
+      }
+
+      // Chọn số lượng người chơi trên màn hình Setup (tự động điều chỉnh danh sách nhân vật khớp số lượng)
+      el.playerCountGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        sound.playClick();
+        setupTargetCount = Number(btn.dataset.count);
+
+        if (setupSelectedKeys.length > setupTargetCount) {
+          setupSelectedKeys = setupSelectedKeys.slice(0, setupTargetCount);
+        } else if (setupSelectedKeys.length < setupTargetCount) {
+          for (const ch of CHARACTER_CATALOG) {
+            if (setupSelectedKeys.length >= setupTargetCount) break;
+            if (!setupSelectedKeys.includes(ch.key)) {
+              setupSelectedKeys.push(ch.key);
+            }
+          }
+        }
+        renderSetupScreen();
+      });
+
+      // Chọn chế độ chơi
+      el.gameModeGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        sound.playClick();
+        setupMode = btn.dataset.mode;
+        el.gameModeGroup.querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('selected', b === btn);
+        });
+      });
+
+      el.btnStartMatch.addEventListener('click', () => {
+        sound.playClick();
+        startNewMatch();
+      });
+
+      el.btnRoll.addEventListener('click', handleRollClick);
+      el.diceEl.addEventListener('click', handleRollClick);
+
+      el.btnRules.addEventListener('click', () => {
+        sound.playClick();
+        el.rulesOverlay.classList.remove('hidden');
+      });
+      el.btnCloseRules.addEventListener('click', () => {
+        sound.playClick();
+        el.rulesOverlay.classList.add('hidden');
+      });
+
+      el.btnRestart.addEventListener('click', () => {
+        sound.playClick();
+        if (!el.setupOverlay.classList.contains('hidden')) return;
+        el.restartOverlay.classList.remove('hidden');
+      });
+      el.btnCancelRestart.addEventListener('click', () => {
+        sound.playClick();
+        el.restartOverlay.classList.add('hidden');
+      });
+      el.btnConfirmRestart.addEventListener('click', () => {
+        sound.playClick();
+        el.restartOverlay.classList.add('hidden');
+        el.actionOverlay.classList.add('hidden');
+        el.victoryOverlay.classList.add('hidden');
+        renderSetupScreen();
+        el.setupOverlay.classList.remove('hidden');
+      });
+      el.btnPlayNewGame.addEventListener('click', () => {
+        sound.playClick();
+        el.victoryOverlay.classList.add('hidden');
+        renderSetupScreen();
+        el.setupOverlay.classList.remove('hidden');
+      });
+
+      el.btnSound.addEventListener('click', () => {
+        const on = sound.toggle();
+        el.btnSound.textContent = on ? '🔊' : '🔇';
+      });
+
+      // Khởi chạy ứng dụng khi tải xong
+      window.onload = function () {
+        buildBoardDOM();
+        renderSetupScreen();
+        setDiceFace(6);
+
+        // Gắn bộ lắng nghe mở khóa âm thanh cho Safari iPadOS ngay cú chạm đầu tiên
+        const unlockAudioOnce = () => {
+          sound.unlock();
+          window.removeEventListener('touchstart', unlockAudioOnce, true);
+          window.removeEventListener('pointerdown', unlockAudioOnce, true);
+          window.removeEventListener('click', unlockAudioOnce, true);
+        };
+        window.addEventListener('touchstart', unlockAudioOnce, { capture: true, passive: true });
+        window.addEventListener('pointerdown', unlockAudioOnce, { capture: true, passive: true });
+        window.addEventListener('click', unlockAudioOnce, { capture: true });
+      };
+    })();
+  </script>
+</body>
+</html>
