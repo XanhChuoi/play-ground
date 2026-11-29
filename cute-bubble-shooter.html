@@ -1,0 +1,3441 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Bắn Bóng Giải Cứu Gà Con - Cute Bubble Shooter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-sky-top: #7dd3fc;
+      --bg-sky-mid: #bae6fd;
+      --bg-sky-bot: #fef9c3;
+      --panel-bg: rgba(255, 255, 255, 0.9);
+      --panel-border: rgba(255, 255, 255, 0.95);
+      --text-main: #334155;
+      --text-dark: #1e293b;
+      --accent: #fb923c;
+      --accent-dark: #ea580c;
+      --shadow-soft: 0 10px 25px rgba(15, 23, 42, 0.12);
+      --shadow-btn: 0 5px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      touch-action: none;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-mid) 58%, var(--bg-sky-bot) 100%);
+    }
+
+    /* Animated Pastel Sky Background */
+    .sky-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 999px;
+      filter: drop-shadow(0 6px 10px rgba(56, 189, 248, 0.15));
+      animation: floatCloud linear infinite;
+    }
+
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud.c1 { width: 130px; height: 42px; top: 7%; left: -150px; animation-duration: 38s; }
+    .cloud.c1::before { width: 54px; height: 54px; top: -24px; left: 20px; }
+    .cloud.c1::after { width: 42px; height: 42px; top: -16px; right: 20px; }
+
+    .cloud.c2 { width: 170px; height: 50px; top: 18%; left: -200px; animation-duration: 52s; animation-delay: -18s; opacity: 0.65; }
+    .cloud.c2::before { width: 70px; height: 70px; top: -32px; left: 28px; }
+    .cloud.c2::after { width: 54px; height: 54px; top: -20px; right: 26px; }
+
+    .cloud.c3 { width: 110px; height: 34px; top: 34%; left: -130px; animation-duration: 44s; animation-delay: -29s; opacity: 0.55; }
+    .cloud.c3::before { width: 44px; height: 44px; top: -18px; left: 18px; }
+    .cloud.c3::after { width: 34px; height: 34px; top: -12px; right: 18px; }
+
+    @keyframes floatCloud {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 260px)); }
+    }
+
+    /* Rolling pastel hills at bottom */
+    .hills {
+      position: fixed;
+      bottom: -24px;
+      left: -5%;
+      width: 110%;
+      height: 110px;
+      background: radial-gradient(ellipse at 25% 100%, #86efac 0%, #86efac 52%, transparent 53%),
+                  radial-gradient(ellipse at 78% 100%, #bbf7d0 0%, #bbf7d0 55%, transparent 56%);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.8;
+    }
+
+    /* Screens container */
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Cute Cards & Buttons */
+    .card {
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 3px solid var(--panel-border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-soft);
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .btn {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: translateY(3px) scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #ff9f43 0%, #f97316 100%);
+      color: #fff;
+      padding: 13px 22px;
+      font-size: 1.15rem;
+      box-shadow: 0 5px 0 #c2410c, 0 10px 18px rgba(249, 115, 22, 0.32);
+      border: 2px solid #fed7aa;
+    }
+
+    .btn-primary:hover { filter: brightness(1.04); }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #fff;
+      padding: 12px 18px;
+      font-size: 1rem;
+      box-shadow: 0 5px 0 #0369a1, 0 8px 16px rgba(2, 132, 199, 0.25);
+      border: 2px solid #bae6fd;
+    }
+
+    .btn-soft {
+      background: #ffffff;
+      color: #334155;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      box-shadow: 0 4px 0 #cbd5e1;
+      border: 2px solid #e2e8f0;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #fff;
+      padding: 12px 20px;
+      font-size: 1.05rem;
+      box-shadow: 0 5px 0 #15803d, 0 8px 16px rgba(22, 163, 74, 0.28);
+      border: 2px solid #bbf7d0;
+    }
+
+    /* ================= START SCREEN ================= */
+    #startScreen {
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .start-card {
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      max-height: 96dvh;
+      overflow-y: auto;
+    }
+
+    .start-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .home-link {
+      font-size: 0.86rem;
+      padding: 7px 12px;
+      border-radius: 14px;
+    }
+
+    .star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fef3c7;
+      border: 2px solid #fde047;
+      color: #b45309;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .hero-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .chick-bubble-hero {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.95) 0%, rgba(186,230,253,0.45) 45%, rgba(56,189,248,0.35) 100%);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      box-shadow: inset -6px -8px 14px rgba(56, 189, 248, 0.25), 0 10px 20px rgba(14, 165, 233, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: bobHero 2.6s ease-in-out infinite;
+    }
+
+    @keyframes bobHero {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03); }
+    }
+
+    .game-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.45rem, 4.6vw, 2rem);
+      line-height: 1.12;
+      margin: 4px 0 0;
+      color: #ea580c;
+      text-shadow: 0 3px 0 #fff, 0 5px 12px rgba(234, 88, 12, 0.18);
+    }
+
+    .game-subtitle {
+      font-size: 0.88rem;
+      color: #475569;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .section-label {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      color: #334155;
+      margin: 2px 0 0;
+      align-self: flex-start;
+    }
+
+    /* 4-Character Selector Grid */
+    .char-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .char-card {
+      background: #f8fafc;
+      border: 3px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 8px 4px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s, box-shadow 0.18s, background 0.18s;
+      position: relative;
+    }
+
+    .char-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .char-card .char-svg-box {
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .char-card .char-svg-box svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.12));
+    }
+
+    .char-card .char-name {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #334155;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .char-card.selected {
+      transform: translateY(-3px) scale(1.04);
+      background: #ffffff;
+      border-color: var(--char-accent, #fb923c);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--char-accent, #fb923c) 26%, transparent), 0 8px 16px rgba(15, 23, 42, 0.12);
+    }
+
+    .char-card.selected .char-svg-box {
+      animation: charBounce 1.4s ease-in-out infinite;
+    }
+
+    .char-card.selected::after {
+      content: '✓';
+      position: absolute;
+      top: -7px;
+      right: -6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--char-accent, #fb923c);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+
+    @keyframes charBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.06); }
+    }
+
+    .start-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .start-actions .btn {
+      width: 100%;
+    }
+
+    /* ================= LEVEL MAP SCREEN ================= */
+    #mapScreen {
+      justify-content: flex-start;
+      padding-top: max(10px, env(safe-area-inset-top));
+    }
+
+    .map-card {
+      max-width: 660px;
+      height: 100%;
+      max-height: calc(100dvh - 22px);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .map-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .map-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .chapter-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chapter-tabs::-webkit-scrollbar { display: none; }
+
+    .chapter-tab {
+      flex: 0 0 auto;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      border-radius: 14px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .chapter-tab.active {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #fff;
+      border-color: #7dd3fc;
+      box-shadow: 0 3px 0 #0369a1;
+    }
+
+    .chapter-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, #fef3c7, #e0f2fe);
+      border: 2px solid #fff;
+      border-radius: 16px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .levels-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      padding: 4px 2px;
+      touch-action: pan-y;
+    }
+
+    @media (max-width: 440px) {
+      .levels-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .lvl-btn {
+      border: 2.5px solid #cbd5e1;
+      border-radius: 18px;
+      background: #ffffff;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      min-height: 68px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      position: relative;
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+
+    .lvl-btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .lvl-btn.unlocked {
+      border-color: #38bdf8;
+      box-shadow: 0 4px 0 #0284c7;
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+    }
+
+    .lvl-btn.current {
+      border-color: #fb923c;
+      box-shadow: 0 4px 0 #ea580c, 0 0 0 3px rgba(251, 146, 60, 0.25);
+      background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+    }
+
+    .lvl-btn.challenge::before {
+      content: '👑';
+      position: absolute;
+      top: -8px;
+      right: -4px;
+      font-size: 0.85rem;
+    }
+
+    .lvl-btn.locked {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+      color: #94a3b8;
+      box-shadow: 0 3px 0 #cbd5e1;
+      cursor: not-allowed;
+      opacity: 0.8;
+    }
+
+    .lvl-num {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1;
+    }
+
+    .lvl-btn.locked .lvl-num {
+      color: #64748b;
+    }
+
+    .lvl-stars {
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    .map-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+
+    .unlock-test-btn {
+      background: transparent;
+      border: 1.5px dashed #94a3b8;
+      color: #64748b;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .unlock-test-btn.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+
+    /* ================= GAMEPLAY SCREEN ================= */
+    #gameScreen {
+      justify-content: space-between;
+      padding: max(6px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+      gap: 6px;
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 560px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Top HUD Bar */
+    .hud-bar {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid #ffffff;
+      border-radius: 20px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+      flex-shrink: 0;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: transform 0.12s ease;
+      padding: 0;
+    }
+    .icon-btn:active { transform: translateY(2px); }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex: 1;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      border: 2px solid transparent;
+    }
+
+    .pill-level { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+    .pill-timer { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+    .pill-timer.urgent {
+      background: #ffedd5;
+      color: #c2410c;
+      border-color: #fb923c;
+      animation: urgentPulse 0.65s ease-in-out infinite;
+    }
+    .pill-chicks { background: #fef9c3; color: #a16207; border-color: #fde047; }
+    .pill-shots { background: #fae8ff; color: #86198f; border-color: #f0abfc; }
+    .pill-shots.low { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .pill-score { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+
+    @keyframes urgentPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    @media (max-width: 460px) {
+      .hud-pill { padding: 3px 6px; font-size: 0.74rem; }
+      .icon-btn { width: 32px; height: 32px; font-size: 0.9rem; }
+      .pill-score { display: none; }
+    }
+
+    /* Canvas Wrapper */
+    .canvas-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(224, 242, 254, 0.45) 100%);
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 6px 20px rgba(14, 165, 233, 0.1), 0 10px 24px rgba(15, 23, 42, 0.1);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Selected Character SVG Overlay at Shooter Position */
+    .shooter-char-wrap {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3.5px solid var(--char-accent, #fb923c);
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--char-accent, #fb923c) 26%, transparent), 0 6px 14px rgba(15, 23, 42, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 5;
+      transition: transform 0.08s ease-out;
+    }
+
+    .shooter-char-wrap svg {
+      width: 88%;
+      height: 88%;
+    }
+
+    .shooter-char-wrap.shoot-pop {
+      animation: shooterShoot 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .shooter-char-wrap.cheer {
+      animation: shooterCheer 0.55s ease-in-out;
+    }
+
+    .shooter-char-wrap.nervous {
+      animation: shooterNervous 0.4s ease-in-out infinite;
+    }
+
+    @keyframes shooterShoot {
+      0% { transform: translateX(-50%) scale(1); }
+      45% { transform: translateX(-50%) scale(1.16, 0.88) translateY(3px); }
+      100% { transform: translateX(-50%) scale(1); }
+    }
+
+    @keyframes shooterCheer {
+      0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+      35% { transform: translateX(-50%) translateY(-10px) scale(1.12); }
+      70% { transform: translateX(-50%) translateY(-4px) scale(1.06); }
+    }
+
+    @keyframes shooterNervous {
+      0%, 100% { transform: translateX(-50%) rotate(0deg); }
+      25% { transform: translateX(calc(-50% - 2px)) rotate(-3deg); }
+      75% { transform: translateX(calc(-50% + 2px)) rotate(3deg); }
+    }
+
+    /* Bottom Controls Dock (Outside Canvas, clean & accessible) */
+    .bottom-dock {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid #ffffff;
+      border-radius: 20px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+      flex-shrink: 0;
+    }
+
+    .swap-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+      border: 2.5px solid #7dd3fc;
+      border-radius: 16px;
+      padding: 6px 11px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #38bdf8;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: #0369a1;
+    }
+    .swap-btn:active:not(:disabled) { transform: translateY(2px); }
+    .swap-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      border-color: #cbd5e1;
+      box-shadow: 0 3px 0 #cbd5e1;
+      color: #64748b;
+      background: #f1f5f9;
+    }
+
+    .combo-meter {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      flex: 1;
+      max-width: 140px;
+    }
+
+    .combo-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .combo-bar-bg {
+      width: 100%;
+      height: 9px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1.5px solid #fff;
+    }
+
+    .combo-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f472b6, #fb923c, #facc15, #4ade80, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .powerups-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .power-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 14px;
+      border: 2.5px solid #e2e8f0;
+      background: #f8fafc;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #334155;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: transform 0.12s ease, border-color 0.15s;
+    }
+
+    .power-btn:active:not(:disabled) { transform: translateY(2px); }
+
+    .power-btn.active-power {
+      border-color: #f59e0b;
+      background: #fef3c7;
+      box-shadow: 0 4px 0 #d97706, 0 0 0 3px rgba(245, 158, 11, 0.28);
+    }
+
+    .power-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .power-count {
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.7rem;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* ================= MODAL (WIN / LOSE) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border: 4px solid #fef08a;
+      border-radius: 30px;
+      padding: 20px 18px 18px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: popModal 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popModal {
+      from { transform: scale(0.82) translateY(20px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .modal-char {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: #fff7ed;
+      border: 3.5px solid var(--char-accent, #fb923c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: bobHero 2s ease-in-out infinite;
+    }
+    .modal-char svg { width: 85%; height: 85%; }
+
+    .modal-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.55rem;
+      margin: 0;
+      color: #ea580c;
+    }
+
+    .modal-sub {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .modal-stars {
+      font-size: 2.2rem;
+      letter-spacing: 6px;
+      line-height: 1;
+      margin: 2px 0;
+    }
+
+    .score-breakdown {
+      width: 100%;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      color: #475569;
+    }
+
+    .score-row.total {
+      border-top: 2px dashed #cbd5e1;
+      padding-top: 6px;
+      margin-top: 2px;
+      color: #0f172a;
+      font-size: 1.02rem;
+      font-weight: 900;
+    }
+
+    .modal-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .modal-actions-row {
+      display: flex;
+      gap: 8px;
+    }
+    .modal-actions-row .btn { flex: 1; }
+
+    /* Toast Banner */
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Sky & Hills -->
+  <div class="sky-decor" aria-hidden="true">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+  </div>
+  <div class="hills" aria-hidden="true"></div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ================= START SCREEN ================= -->
+  <section id="startScreen" class="screen active">
+    <div class="card start-card">
+      <div class="start-top-row">
+        <a href="index.html" class="btn btn-soft home-link">🏠 Trang chủ</a>
+        <div class="star-pill">⭐ <span id="startTotalStars">0</span> / 300</div>
+      </div>
+
+      <div class="hero-wrap">
+        <div class="chick-bubble-hero" aria-hidden="true">
+          <!-- Cute Baby Chick SVG -->
+          <svg viewBox="0 0 64 64" width="54" height="54" xmlns="http://www.w3.org/2000/svg">
+            <path d="M29 14 Q32 6 35 14 Q38 8 37 16" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="32" cy="36" rx="19" ry="18" fill="#FDE047" stroke="#D97706" stroke-width="2.5"/>
+            <ellipse cx="14" cy="37" rx="5" ry="7" transform="rotate(-22 14 37)" fill="#FACC15" stroke="#D97706" stroke-width="2"/>
+            <ellipse cx="50" cy="37" rx="5" ry="7" transform="rotate(22 50 37)" fill="#FACC15" stroke="#D97706" stroke-width="2"/>
+            <circle cx="24" cy="33" r="3.4" fill="#1E293B"/>
+            <circle cx="40" cy="33" r="3.4" fill="#1E293B"/>
+            <circle cx="22.8" cy="31.8" r="1.2" fill="#FFFFFF"/>
+            <circle cx="38.8" cy="31.8" r="1.2" fill="#FFFFFF"/>
+            <ellipse cx="19" cy="38" rx="3.2" ry="1.8" fill="#FB7185" opacity="0.65"/>
+            <ellipse cx="45" cy="38" rx="3.2" ry="1.8" fill="#FB7185" opacity="0.65"/>
+            <polygon points="32,35 28.5,40 35.5,40" fill="#F97316" stroke="#C2410C" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1 class="game-title">Bắn Bóng Giải Cứu Gà Con</h1>
+        <p class="game-subtitle">Ghép 3 bóng cùng màu • Cắt ngọn rơi tự do • 100 màn thử thách</p>
+      </div>
+
+      <div class="section-label">Chọn người bạn đồng hành:</div>
+      <div id="charSelectorGrid" class="char-grid"></div>
+
+      <div class="start-actions">
+        <button id="btnPlayContinue" class="btn btn-primary">▶ CHƠI NGAY (Lv. 1)</button>
+        <button id="btnOpenMap" class="btn btn-secondary">🗺️ BẢN ĐỒ 100 MÀN</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 100-LEVEL MAP SCREEN ================= -->
+  <section id="mapScreen" class="screen">
+    <div class="card map-card">
+      <div class="map-header">
+        <button id="btnMapBack" class="btn btn-soft">← Quay lại</button>
+        <h2 class="map-title">🗺️ Bản Đồ 100 Màn</h2>
+        <div class="star-pill">⭐ <span id="mapTotalStars">0</span>/300</div>
+      </div>
+
+      <div id="chapterTabs" class="chapter-tabs"></div>
+      <div id="chapterBanner" class="chapter-banner"></div>
+      <div id="levelsGrid" class="levels-grid"></div>
+
+      <div class="map-footer">
+        <span>👑 Màn 5, 10, 15... tặng Bóng Đặc Biệt</span>
+        <button id="btnToggleUnlockAll" class="unlock-test-btn">🔓 Mở khóa 100 màn (Test)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GAMEPLAY SCREEN ================= -->
+  <section id="gameScreen" class="screen">
+    <div class="game-shell">
+      <!-- Top HUD -->
+      <header class="hud-bar">
+        <div class="hud-left">
+          <button id="btnGameMap" class="icon-btn" title="Bản đồ màn chơi">🗺️</button>
+          <button id="btnGameRestart" class="icon-btn" title="Chơi lại màn này">🔄</button>
+        </div>
+
+        <div class="hud-stats">
+          <div class="hud-pill pill-level">Lv.<span id="hudLevel">1</span></div>
+          <div id="hudTimerPill" class="hud-pill pill-timer">⏱️ <span id="hudTimer">02:00</span></div>
+          <div class="hud-pill pill-chicks">🐣 <span id="hudChicks">0/3</span></div>
+          <div id="hudShotsPill" class="hud-pill pill-shots">🫧 <span id="hudShots">35</span></div>
+          <div class="hud-pill pill-score">🏆 <span id="hudScore">0</span></div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btnSoundToggle" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+        </div>
+      </header>
+
+      <!-- Canvas Play Area -->
+      <div id="canvasStage" class="canvas-stage">
+        <canvas id="gameCanvas"></canvas>
+        <!-- Selected Character Icon right at the shooter position -->
+        <div id="shooterCharWrap" class="shooter-char-wrap" aria-hidden="true"></div>
+      </div>
+
+      <!-- Bottom Shooter Controls -->
+      <footer class="bottom-dock">
+        <button id="btnSwapBubble" type="button" class="swap-btn" title="Đổi sang màu khác (3 lượt/màn • Phím Space)">
+          <span>🔄 Đổi bóng</span>
+          <span id="cntSwaps" class="power-count">3</span>
+        </button>
+
+        <div class="combo-meter" title="Ghép 5 chuỗi liên tiếp để nhận Bóng Cầu Vồng">
+          <span class="combo-label">🌈 Nạp Cầu Vồng (<span id="comboText">0/5</span>)</span>
+          <div class="combo-bar-bg">
+            <div id="comboBarFill" class="combo-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="powerups-group">
+          <button id="btnRainbow" class="power-btn" title="Bóng Cầu Vồng: Khớp mọi màu">
+            <span>🌈</span>
+            <span id="cntRainbow" class="power-count">0</span>
+          </button>
+          <button id="btnBomb" class="power-btn" title="Bóng Sao Nổ: Phá vùng rộng kể cả Bóng Đá & Băng">
+            <span>⭐</span>
+            <span id="cntBomb" class="power-count">0</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ================= WIN / LOSE MODAL ================= -->
+  <div id="resultModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div id="modalChar" class="modal-char"></div>
+      <h3 id="modalTitle" class="modal-title">Hoàn thành màn!</h3>
+      <p id="modalSub" class="modal-sub">Bạn đã giải cứu tất cả gà con!</p>
+      <div id="modalStars" class="modal-stars">⭐⭐⭐</div>
+
+      <div id="scoreBreakdown" class="score-breakdown"></div>
+
+      <div class="modal-actions">
+        <button id="btnModalNext" class="btn btn-green">▶ Màn tiếp theo</button>
+        <div class="modal-actions-row">
+          <button id="btnModalRetry" class="btn btn-primary">🔄 Chơi lại</button>
+          <button id="btnModalMap" class="btn btn-secondary">🗺️ Bản đồ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. BỘ SVG HOẠT HÌNH 4 NHÂN VẬT: MÈO CAM, THỎ HỒNG, KHỦNG LONG XANH, RỒNG ĐỎ
+       ========================================================= */
+    function getCharacterSVG(charKey) {
+      switch (charKey) {
+        case 'cat':
+          return `
+            <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M12 28 L14 9 L28 19 Z" fill="#F97316" stroke="#9A3412" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M52 28 L50 9 L36 19 Z" fill="#F97316" stroke="#9A3412" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M16 24 L17 14 L25 20 Z" fill="#FDBA74"/>
+              <path d="M48 24 L47 14 L39 20 Z" fill="#FDBA74"/>
+              <ellipse cx="32" cy="36" rx="22" ry="19" fill="#FB923C" stroke="#9A3412" stroke-width="2.5"/>
+              <path d="M32 18 V24 M26 19 L28 24 M38 19 L36 24" stroke="#C2410C" stroke-width="2.6" stroke-linecap="round"/>
+              <ellipse cx="32" cy="43" rx="12" ry="8" fill="#FFF7ED"/>
+              <circle cx="23" cy="34" r="3.8" fill="#291620"/>
+              <circle cx="41" cy="34" r="3.8" fill="#291620"/>
+              <circle cx="21.8" cy="32.6" r="1.4" fill="#FFFFFF"/>
+              <circle cx="39.8" cy="32.6" r="1.4" fill="#FFFFFF"/>
+              <ellipse cx="16.5" cy="39.5" rx="3.8" ry="2.2" fill="#FDA4AF" opacity="0.85"/>
+              <ellipse cx="47.5" cy="39.5" rx="3.8" ry="2.2" fill="#FDA4AF" opacity="0.85"/>
+              <polygon points="32,37 29.5,40 34.5,40" fill="#EC4899"/>
+              <path d="M27 42.5 Q29.5 45.5 32 42.5 Q34.5 45.5 37 42.5" fill="none" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M9 36 L16 37 M9 41 L16 40 M55 36 L48 37 M55 41 L48 40" stroke="#9A3412" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>`;
+
+        case 'rabbit':
+          return `
+            <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <ellipse cx="22" cy="17" rx="6.5" ry="14" transform="rotate(-10 22 17)" fill="#F9A8D4" stroke="#BE185D" stroke-width="2.4"/>
+              <ellipse cx="42" cy="17" rx="6.5" ry="14" transform="rotate(10 42 17)" fill="#F9A8D4" stroke="#BE185D" stroke-width="2.4"/>
+              <ellipse cx="22" cy="18" rx="3.2" ry="9" transform="rotate(-10 22 18)" fill="#FDF2F8"/>
+              <ellipse cx="42" cy="18" rx="3.2" ry="9" transform="rotate(10 42 18)" fill="#FDF2F8"/>
+              <ellipse cx="32" cy="40" rx="20" ry="17" fill="#FBCFE8" stroke="#BE185D" stroke-width="2.5"/>
+              <circle cx="32" cy="24" r="3" fill="#FACC15" stroke="#B45309" stroke-width="1.5"/>
+              <circle cx="24" cy="38" r="3.9" fill="#291620"/>
+              <circle cx="40" cy="38" r="3.9" fill="#291620"/>
+              <circle cx="22.8" cy="36.6" r="1.5" fill="#FFFFFF"/>
+              <circle cx="38.8" cy="36.6" r="1.5" fill="#FFFFFF"/>
+              <ellipse cx="18" cy="43" rx="3.8" ry="2.3" fill="#F472B6" opacity="0.65"/>
+              <ellipse cx="46" cy="43" rx="3.8" ry="2.3" fill="#F472B6" opacity="0.65"/>
+              <ellipse cx="32" cy="42" rx="2.6" ry="1.9" fill="#EC4899"/>
+              <path d="M27.5 45.5 Q30 48.5 32 45.5 Q34 48.5 36.5 45.5" fill="none" stroke="#9D174D" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>`;
+
+        case 'dino':
+          return `
+            <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <polygon points="24,13 28,6 32,13" fill="#FACC15" stroke="#15803D" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="33,13 38,7 42,14" fill="#FACC15" stroke="#15803D" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="15,20 17,12 22,17" fill="#FACC15" stroke="#15803D" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M13 36 C13 20 22 14 33 14 C46 14 53 23 53 36 C53 49 45 55 32 55 C19 55 13 49 13 36 Z" fill="#4ADE80" stroke="#15803D" stroke-width="2.5"/>
+              <ellipse cx="32" cy="46" rx="14" ry="7.5" fill="#DCFCE7"/>
+              <circle cx="19" cy="26" r="2.5" fill="#22C55E"/>
+              <circle cx="46" cy="27" r="2.2" fill="#22C55E"/>
+              <circle cx="24" cy="33" r="4" fill="#1E293B"/>
+              <circle cx="40" cy="33" r="4" fill="#1E293B"/>
+              <circle cx="22.8" cy="31.5" r="1.5" fill="#FFFFFF"/>
+              <circle cx="38.8" cy="31.5" r="1.5" fill="#FFFFFF"/>
+              <ellipse cx="18" cy="39" rx="3.5" ry="2.1" fill="#FDA4AF" opacity="0.8"/>
+              <ellipse cx="46" cy="39" rx="3.5" ry="2.1" fill="#FDA4AF" opacity="0.8"/>
+              <path d="M23 42 Q32 49 41 42" fill="none" stroke="#14532D" stroke-width="2.4" stroke-linecap="round"/>
+              <polygon points="27,44 29,47.5 31,44.5" fill="#FFFFFF"/>
+              <polygon points="33,44.5 35,47.5 37,44" fill="#FFFFFF"/>
+            </svg>`;
+
+        case 'dragon':
+        default:
+          return `
+            <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M12 36 L4 27 L10 24 L15 30 Z" fill="#FCA5A5" stroke="#B91C1C" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M52 36 L60 27 L54 24 L49 30 Z" fill="#FCA5A5" stroke="#B91C1C" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M20 20 Q15 10 21 8 Q25 12 26 18 Z" fill="#FDE047" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M44 20 Q49 10 43 8 Q39 12 38 18 Z" fill="#FDE047" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
+              <ellipse cx="32" cy="36" rx="20" ry="18" fill="#F87171" stroke="#B91C1C" stroke-width="2.5"/>
+              <ellipse cx="32" cy="43" rx="13" ry="8.5" fill="#FEF3C7"/>
+              <circle cx="24" cy="32" r="3.9" fill="#1E293B"/>
+              <circle cx="40" cy="32" r="3.9" fill="#1E293B"/>
+              <circle cx="22.8" cy="30.6" r="1.5" fill="#FFFFFF"/>
+              <circle cx="38.8" cy="30.6" r="1.5" fill="#FFFFFF"/>
+              <circle cx="28.5" cy="40" r="1.5" fill="#B91C1C"/>
+              <circle cx="35.5" cy="40" r="1.5" fill="#B91C1C"/>
+              <ellipse cx="17" cy="38" rx="3.4" ry="2" fill="#FECACA" opacity="0.85"/>
+              <ellipse cx="47" cy="38" rx="3.4" ry="2" fill="#FECACA" opacity="0.85"/>
+              <path d="M25 45 Q32 50 39 45" fill="none" stroke="#991B1B" stroke-width="2.3" stroke-linecap="round"/>
+            </svg>`;
+      }
+    }
+
+    /* =========================================================
+       2. CONSTANTS, CONFIG & PERSISTENCE
+       ========================================================= */
+    const STORAGE_KEY = 'playground_bubble_chick_v1';
+    const MAX_LEVEL = 100;
+
+    const CHARACTERS = [
+      { key: 'cat', name: 'Mèo Cam', accent: '#FB923C' },
+      { key: 'rabbit', name: 'Thỏ Hồng', accent: '#F472B6' },
+      { key: 'dino', name: 'Khủng Long Xanh', accent: '#4ADE80' },
+      { key: 'dragon', name: 'Rồng Đỏ', accent: '#F87171' }
+    ];
+
+    const CHAPTERS = [
+      { id: 1, name: 'Vườn Nắng Sớm', range: [1, 20], desc: '4 màu cơ bản • Làm quen ghép 3 & cắt ngọn' },
+      { id: 2, name: 'Đồi Gió Nhẹ', range: [21, 40], desc: 'Bật tường khe hở • Bóng Đá xuất hiện từ Lv.31' },
+      { id: 3, name: 'Thung Lũng Mây', range: [41, 60], desc: 'Bóng Đá & Bóng Đóng Băng từ Lv.56' },
+      { id: 4, name: 'Rừng Cầu Vồng', range: [61, 80], desc: '5-6 màu sặc sỡ • Bóng Băng & chiến thuật cắt ngọn' },
+      { id: 5, name: 'Đỉnh Mây Ngàn', range: [81, 100], desc: 'Thử thách tổng hợp • 6 màu, Đá & Băng' }
+    ];
+
+    // 6 bright, high-contrast bubble colors with subtle shape symbols for colorblind friendliness
+    const BUBBLE_COLORS = [
+      { id: 0, name: 'Đỏ', fill: '#ff5263', light: '#ff9aa4', dark: '#c81e38', symbol: 'heart' },
+      { id: 1, name: 'Vàng', fill: '#facc15', light: '#fef08a', dark: '#ca8a04', symbol: 'star' },
+      { id: 2, name: 'Xanh Dương', fill: '#38bdf8', light: '#bae6fd', dark: '#0284c7', symbol: 'drop' },
+      { id: 3, name: 'Xanh Lá', fill: '#4ade80', light: '#bbf7d0', dark: '#16a34a', symbol: 'leaf' },
+      { id: 4, name: 'Tím', fill: '#c084fc', light: '#e9d5ff', dark: '#7e22ce', symbol: 'diamond' },
+      { id: 5, name: 'Cam', fill: '#fb923c', light: '#fed7aa', dark: '#c2410c', symbol: 'sun' }
+    ];
+
+    // Load or initialize saved state
+    let saveData = loadSaveData();
+    let currentChapterIndex = 0;
+
+    function loadSaveData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            charKey: parsed.charKey || 'cat',
+            unlockedLevel: Math.min(MAX_LEVEL, Math.max(1, parsed.unlockedLevel || 1)),
+            stars: parsed.stars || {},
+            bestScores: parsed.bestScores || {},
+            soundOn: parsed.soundOn !== undefined ? parsed.soundOn : true,
+            unlockAllTest: !!parsed.unlockAllTest
+          };
+        }
+      } catch (e) {
+        console.warn('Could not load save data:', e);
+      }
+      return {
+        charKey: 'cat',
+        unlockedLevel: 1,
+        stars: {},
+        bestScores: {},
+        soundOn: true,
+        unlockAllTest: false
+      };
+    }
+
+    function persistSaveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+      } catch (e) {
+        console.warn('Could not save data:', e);
+      }
+    }
+
+    function getTotalStars() {
+      return Object.values(saveData.stars).reduce((acc, s) => acc + (Number(s) || 0), 0);
+    }
+
+    function getCharMeta(key) {
+      return CHARACTERS.find(c => c.key === key) || CHARACTERS[0];
+    }
+
+    /* =========================================================
+       3. SYNTHESIZED WEB AUDIO ENGINE (NO EXTERNAL FILES)
+       ========================================================= */
+    const Sound = (() => {
+      let ctx = null;
+
+      function ensureCtx() {
+        if (!saveData.soundOn) return null;
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freq, endFreq, duration, type = 'sine', gainVal = 0.14, delay = 0) {
+        const ac = ensureCtx();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime + delay;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {
+          // Ignore audio errors so gameplay is never blocked
+        }
+      }
+
+      return {
+        unlock: () => ensureCtx(),
+        shoot: () => playTone(320, 620, 0.11, 'sine', 0.13),
+        bounce: () => playTone(480, 360, 0.07, 'triangle', 0.09),
+        stick: () => playTone(240, 180, 0.08, 'sine', 0.1),
+        pop: (idx = 0) => {
+          const base = 440 * Math.pow(1.07, Math.min(idx, 10));
+          playTone(base, base * 1.35, 0.11, 'sine', 0.14, idx * 0.025);
+        },
+        drop: (idx = 0) => {
+          const base = 520 + Math.min(idx, 8) * 35;
+          playTone(base, base * 0.72, 0.12, 'triangle', 0.1, idx * 0.02);
+        },
+        chick: () => {
+          playTone(880, 1240, 0.09, 'sine', 0.15, 0);
+          playTone(1040, 1480, 0.11, 'sine', 0.15, 0.09);
+        },
+        thaw: () => playTone(920, 1380, 0.12, 'triangle', 0.12),
+        bomb: () => {
+          playTone(190, 55, 0.28, 'sawtooth', 0.16, 0);
+          playTone(340, 95, 0.22, 'triangle', 0.14, 0.03);
+        },
+        swap: () => playTone(420, 560, 0.08, 'sine', 0.1),
+        powerReady: () => {
+          playTone(523, 523, 0.1, 'sine', 0.14, 0);
+          playTone(659, 659, 0.1, 'sine', 0.14, 0.09);
+          playTone(784, 1046, 0.18, 'sine', 0.16, 0.18);
+        },
+        win: () => {
+          const notes = [523, 659, 784, 1046];
+          notes.forEach((n, i) => playTone(n, n * 1.02, 0.18, 'triangle', 0.16, i * 0.11));
+        },
+        lose: () => {
+          const notes = [392, 349, 311, 262];
+          notes.forEach((n, i) => playTone(n, n * 0.96, 0.2, 'sine', 0.13, i * 0.14));
+        }
+      };
+    })();
+
+    /* =========================================================
+       4. 100-LEVEL DETERMINISTIC GENERATOR & HEX GRID HELPERS
+       ========================================================= */
+    const COLS_EVEN = 11;
+    const COLS_ODD = 10;
+    const MAX_GRID_ROWS = 16;
+
+    function rowCols(r) {
+      return r % 2 === 0 ? COLS_EVEN : COLS_ODD;
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getLevelConfig(level) {
+      const lvl = Math.max(1, Math.min(MAX_LEVEL, level));
+      const isChallenge = lvl % 5 === 0;
+
+      let numColors = 4;
+      let chicks = 3;
+      let timeSec = 120;
+      let shots = 35;
+      let rows = 5;
+      let gapChance = 0.08;
+      let clusterBias = 0.65;
+      let stoneChance = 0;
+      let frozenChance = 0;
+
+      if (lvl <= 10) {
+        const t = (lvl - 1) / 9;
+        numColors = 4;
+        chicks = Math.round(3 + t * 2);
+        timeSec = Math.round(120 - t * 10);
+        shots = Math.round(35 - t * 5);
+        rows = lvl <= 5 ? 5 : 6;
+        gapChance = 0.08 + t * 0.04;
+        clusterBias = 0.68 - t * 0.1;
+      } else if (lvl <= 30) {
+        const t = (lvl - 11) / 19;
+        numColors = lvl <= 18 ? 4 : 5;
+        chicks = Math.round(5 + t * 3);
+        timeSec = Math.round(110 - t * 15);
+        shots = Math.round(30 - t * 2);
+        rows = lvl <= 20 ? 6 : 7;
+        gapChance = 0.12 + t * 0.06;
+        clusterBias = 0.56 - t * 0.1;
+      } else if (lvl <= 55) {
+        const t = (lvl - 31) / 24;
+        numColors = 5;
+        chicks = Math.round(8 + t * 3);
+        timeSec = Math.round(95 - t * 10);
+        shots = Math.round(28 - t * 2);
+        rows = lvl <= 42 ? 7 : 8;
+        gapChance = 0.14 + t * 0.05;
+        clusterBias = 0.45 - t * 0.08;
+        stoneChance = 0.07 + t * 0.05;
+      } else if (lvl <= 80) {
+        const t = (lvl - 56) / 24;
+        numColors = lvl <= 68 ? 5 : 6;
+        chicks = Math.round(11 + t * 3);
+        timeSec = Math.round(85 - t * 10);
+        shots = Math.round(26 - t * 2);
+        rows = 8;
+        gapChance = 0.15 + t * 0.04;
+        clusterBias = 0.36 - t * 0.06;
+        stoneChance = 0.08 + t * 0.04;
+        frozenChance = 0.1 + t * 0.06;
+      } else {
+        const t = (lvl - 81) / 19;
+        numColors = 6;
+        chicks = Math.round(14 + t * 4);
+        timeSec = Math.round(75 - t * 10);
+        shots = Math.round(25 - t * 3);
+        rows = lvl <= 90 ? 8 : 9;
+        gapChance = 0.16;
+        clusterBias = 0.3 - t * 0.05;
+        stoneChance = 0.11 + t * 0.03;
+        frozenChance = 0.15 + t * 0.05;
+      }
+
+      return {
+        level: lvl,
+        isChallenge,
+        numColors,
+        chicks,
+        timeSec,
+        shots,
+        rows,
+        gapChance,
+        clusterBias,
+        stoneChance,
+        frozenChance,
+        startRainbows: isChallenge ? 1 : 0,
+        startBombs: isChallenge ? 1 : 0
+      };
+    }
+
+    function getNeighbors(r, c) {
+      const dirs = r % 2 === 0
+        ? [[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]]
+        : [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]];
+      const out = [];
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr >= 0 && nr < MAX_GRID_ROWS && nc >= 0 && nc < rowCols(nr)) {
+          out.push([nr, nc]);
+        }
+      }
+      return out;
+    }
+
+    function generateLevelGrid(cfg) {
+      const rand = mulberry32(cfg.level * 7919 + 104729);
+      const grid = Array.from({ length: MAX_GRID_ROWS }, (_, r) =>
+        Array.from({ length: rowCols(r) }, () => null)
+      );
+
+      // 1. Fill initial pattern (symmetrical for challenge levels, organic clusters for normal levels)
+      const patternStyle = cfg.level % 4;
+      for (let r = 0; r < cfg.rows; r++) {
+        const cols = rowCols(r);
+        const half = Math.ceil(cols / 2);
+
+        for (let c = 0; c < (cfg.isChallenge ? half : cols); c++) {
+          let empty = false;
+          if (r > 0) {
+            if (cfg.isChallenge) {
+              // Neat symmetrical arches/diamonds on every 5th level
+              if (patternStyle === 0 && r >= 2 && (c === 0 || c === Math.floor(cols / 2))) empty = rand() < 0.55;
+              else if (patternStyle === 1 && (r + c) % 4 === 0 && r > 1) empty = true;
+              else empty = rand() < cfg.gapChance * 0.85;
+            } else {
+              empty = rand() < cfg.gapChance;
+            }
+          }
+
+          if (empty) continue;
+
+          // Pick color with cluster bias so early levels have satisfying match-3 groups
+          let colorId = Math.floor(rand() * cfg.numColors);
+          if (rand() < cfg.clusterBias) {
+            const leftCell = c > 0 ? grid[r][c - 1] : null;
+            const upCell = r > 0 && c < rowCols(r - 1) ? grid[r - 1][c] : null;
+            if (leftCell && leftCell.type === 'normal' && rand() < 0.65) {
+              colorId = leftCell.color;
+            } else if (upCell && upCell.type === 'normal') {
+              colorId = upCell.color;
+            }
+          }
+
+          // Determine bubble type
+          let cell = { type: 'normal', color: colorId, wobble: 0 };
+          const roll = rand();
+          if (r >= 1 && r < cfg.rows - 1 && roll < cfg.stoneChance) {
+            cell = { type: 'stone', color: -1, wobble: 0 };
+          } else if (r >= 1 && roll < cfg.stoneChance + cfg.frozenChance) {
+            cell = { type: 'frozen', color: colorId, wobble: 0 };
+          }
+
+          grid[r][c] = cell;
+          if (cfg.isChallenge) {
+            const mirrorC = cols - 1 - c;
+            if (mirrorC !== c) {
+              grid[r][mirrorC] = { ...cell };
+            }
+          }
+        }
+      }
+
+      // 2. Ensure top row has solid anchors (no huge empty gaps)
+      for (let c = 0; c < COLS_EVEN; c++) {
+        if (!grid[0][c] && (c % 2 === 0 || rand() < 0.8)) {
+          grid[0][c] = { type: 'normal', color: Math.floor(rand() * cfg.numColors), wobble: 0 };
+        }
+      }
+
+      // 3. Remove any disconnected bubbles from generation so level starts clean
+      const anchored = computeAnchoredSet(grid);
+      for (let r = 0; r < cfg.rows; r++) {
+        for (let c = 0; c < rowCols(r); c++) {
+          if (grid[r][c] && !anchored.has(`${r},${c}`)) {
+            grid[r][c] = null;
+          }
+        }
+      }
+
+      // 4. Place exact number of Baby Chicks inside Bubble Cages (prefer upper-to-mid rows so they are fun to rescue)
+      const candidates = [];
+      for (let r = 0; r < Math.min(cfg.rows, 7); r++) {
+        const cols = rowCols(r);
+        for (let c = 1; c < cols - 1; c++) {
+          if (grid[r][c]) {
+            candidates.push([r, c]);
+          }
+        }
+      }
+      // Fallback include edges if needed
+      for (let r = 0; r < cfg.rows; r++) {
+        const cols = rowCols(r);
+        if (grid[r][0]) candidates.push([r, 0]);
+        if (grid[r][cols - 1]) candidates.push([r, cols - 1]);
+      }
+
+      // Deterministic shuffle
+      for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      }
+
+      let placedChicks = 0;
+      const usedChickPos = new Set();
+      for (const [r, c] of candidates) {
+        if (placedChicks >= cfg.chicks) break;
+        const key = `${r},${c}`;
+        if (usedChickPos.has(key)) continue;
+        // Spread chicks out slightly if we have plenty of room
+        if (placedChicks < cfg.chicks && candidates.length > cfg.chicks * 2) {
+          const hasAdjChick = getNeighbors(r, c).some(([nr, nc]) => grid[nr][nc]?.type === 'chick');
+          if (hasAdjChick && rand() < 0.7) continue;
+        }
+        grid[r][c] = { type: 'chick', color: -1, wobble: 0, phase: rand() * Math.PI * 2 };
+        usedChickPos.add(key);
+        placedChicks++;
+      }
+
+      // Guarantee exact chick count
+      if (placedChicks < cfg.chicks) {
+        for (let r = 0; r < cfg.rows && placedChicks < cfg.chicks; r++) {
+          for (let c = 0; c < rowCols(r) && placedChicks < cfg.chicks; c++) {
+            if (!grid[r][c] || grid[r][c].type !== 'chick') {
+              grid[r][c] = { type: 'chick', color: -1, wobble: 0, phase: rand() * Math.PI * 2 };
+              placedChicks++;
+            }
+          }
+        }
+      }
+
+      // 5. Ensure at least one normal bubble exists around bottom row so players can always match
+      const bottomR = cfg.rows - 1;
+      for (let c = 0; c < rowCols(bottomR); c++) {
+        if (grid[bottomR][c] && grid[bottomR][c].type === 'stone') {
+          grid[bottomR][c] = { type: 'normal', color: Math.floor(rand() * cfg.numColors), wobble: 0 };
+        }
+      }
+
+      return grid;
+    }
+
+    function computeAnchoredSet(grid) {
+      const visited = new Set();
+      const queue = [];
+      for (let c = 0; c < rowCols(0); c++) {
+        if (grid[0][c]) {
+          const k = `0,${c}`;
+          visited.add(k);
+          queue.push([0, c]);
+        }
+      }
+      while (queue.length > 0) {
+        const [r, c] = queue.shift();
+        for (const [nr, nc] of getNeighbors(r, c)) {
+          if (grid[nr][nc]) {
+            const k = `${nr},${nc}`;
+            if (!visited.has(k)) {
+              visited.add(k);
+              queue.push([nr, nc]);
+            }
+          }
+        }
+      }
+      return visited;
+    }
+
+    /* =========================================================
+       5. GAME STATE & CANVAS GEOMETRY
+       ========================================================= */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasStage = document.getElementById('canvasStage');
+    const shooterCharWrap = document.getElementById('shooterCharWrap');
+
+    const game = {
+      active: false,
+      ended: false,
+      level: 1,
+      cfg: null,
+      grid: [],
+      score: 0,
+      chicksRescued: 0,
+      chicksTotal: 0,
+      shotsLeft: 30,
+      timeLeft: 120,
+      lastTimerTick: 0,
+
+      // Shooter & Bubbles
+      aimAngle: -Math.PI / 2,
+      isAiming: false,
+      cancelAim: false,
+      currentBubble: null, // { kind: 'normal'|'rainbow'|'bomb', color: 0..5 }
+      nextBubble: null,
+      swapsLeft: 3,
+      shooterPop: 0,
+      activePower: null,   // 'rainbow' | 'bomb' | null
+      savedNormalBeforePower: null,
+      rainbows: 0,
+      bombs: 0,
+      comboStreak: 0,
+
+      // Flying projectile
+      projectile: null, // { x, y, vx, vy, kind, color }
+
+      // Visual FX arrays
+      particles: [],
+      fallingBubbles: [],
+      rescuedChicks: [],
+      floatingTexts: [],
+
+      // Layout metrics (computed on resize)
+      width: 400,
+      height: 600,
+      R: 18,
+      rowH: 31,
+      leftMargin: 0,
+      topMargin: 8,
+      playWidth: 396,
+      shooterX: 200,
+      shooterY: 540,
+      dangerRow: 11,
+      dangerY: 440
+    };
+
+    function resizeCanvas() {
+      const rect = canvasStage.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      game.width = rect.width;
+      game.height = rect.height;
+
+      // Reserve bottom space for shooter character + current bubble
+      const bottomReserve = Math.max(96, Math.min(118, rect.height * 0.18));
+      const usableHeight = rect.height - bottomReserve - 10;
+
+      // Compute bubble radius R so 11 columns fit horizontally AND ~12 rows fit vertically
+      const maxRByWidth = (rect.width - 12) / (COLS_EVEN * 2);
+      const maxRByHeight = usableHeight / (11.6 * Math.sqrt(3) + 1.5);
+      game.R = Math.max(12, Math.min(maxRByWidth, maxRByHeight, 26));
+      game.rowH = game.R * Math.sqrt(3);
+      game.playWidth = game.R * 2 * COLS_EVEN;
+      game.leftMargin = (rect.width - game.playWidth) / 2;
+      game.topMargin = 10;
+
+      game.shooterX = rect.width / 2;
+      game.shooterY = rect.height - 62;
+
+      // Compute danger row safely above shooter
+      const maxSafeY = game.shooterY - game.R * 3.1;
+      game.dangerRow = Math.max(9, Math.min(12, Math.floor((maxSafeY - game.topMargin - game.R) / game.rowH)));
+      game.dangerY = game.topMargin + game.R + game.dangerRow * game.rowH - game.R * 0.15;
+
+      // Position shooter character DOM overlay neatly at bottom center
+      const charSize = Math.max(52, Math.min(68, game.R * 3.1));
+      shooterCharWrap.style.width = `${charSize}px`;
+      shooterCharWrap.style.height = `${charSize}px`;
+      shooterCharWrap.style.bottom = `${Math.max(6, rect.height - game.shooterY - charSize * 0.85)}px`;
+    }
+
+    function cellToXY(r, c) {
+      const x = game.leftMargin + game.R + c * game.R * 2 + (r % 2 === 1 ? game.R : 0);
+      const y = game.topMargin + game.R + r * game.rowH;
+      return { x, y };
+    }
+
+    function getRemainingColors() {
+      const set = new Set();
+      for (let r = 0; r < MAX_GRID_ROWS; r++) {
+        for (let c = 0; c < rowCols(r); c++) {
+          const cell = game.grid[r][c];
+          if (cell && (cell.type === 'normal' || cell.type === 'frozen')) {
+            set.add(cell.color);
+          }
+        }
+      }
+      if (set.size === 0) {
+        const count = game.cfg ? game.cfg.numColors : 4;
+        for (let i = 0; i < count; i++) set.add(i);
+      }
+      return Array.from(set);
+    }
+
+    function makeRandomBubble() {
+      const colors = getRemainingColors();
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      return { kind: 'normal', color };
+    }
+
+    function startLevel(lvl) {
+      Sound.unlock();
+      game.level = Math.max(1, Math.min(MAX_LEVEL, lvl));
+      game.cfg = getLevelConfig(game.level);
+      game.grid = generateLevelGrid(game.cfg);
+      game.score = 0;
+      game.chicksRescued = 0;
+      game.chicksTotal = game.cfg.chicks;
+      game.shotsLeft = game.cfg.shots;
+      game.timeLeft = game.cfg.timeSec;
+      game.lastTimerTick = performance.now();
+      game.active = true;
+      game.ended = false;
+      game.projectile = null;
+      game.isAiming = false;
+      game.cancelAim = false;
+      game.aimAngle = -Math.PI / 2;
+      game.activePower = null;
+      game.savedNormalBeforePower = null;
+      game.rainbows = game.cfg.startRainbows;
+      game.bombs = game.cfg.startBombs;
+      game.comboStreak = 0;
+      game.particles = [];
+      game.fallingBubbles = [];
+      game.rescuedChicks = [];
+      game.floatingTexts = [];
+
+      game.currentBubble = makeRandomBubble();
+      game.nextBubble = makeRandomBubble();
+      game.swapsLeft = 3;
+      game.shooterPop = 1;
+
+      closeResultModal();
+      showScreen('gameScreen');
+      resizeCanvas();
+      requestAnimationFrame(resizeCanvas);
+      applyCharacterTheme();
+      updateHUD();
+
+      if (game.cfg.isChallenge) {
+        showToast(`👑 Màn Thử Thách Lv.${game.level}! Tặng 1 🌈 & 1 ⭐`);
+      } else if (game.level === 31) {
+        showToast('🪨 Xuất hiện Bóng Đá: Cắt ngọn phía trên để làm rơi!');
+      } else if (game.level === 56) {
+        showToast('❄️ Xuất hiện Bóng Băng: Ghép cạnh để làm tan băng!');
+      }
+    }
+
+    /* =========================================================
+       6. SHOOTING, COLLISION, MATCH-3 & RESCUE LOGIC
+       ========================================================= */
+    function swapShooterBubble() {
+      if (!game.active || game.ended || game.projectile) return;
+
+      if (game.swapsLeft <= 0) {
+        showToast('🔄 Bạn đã dùng hết 3 lượt đổi bóng của màn này!');
+        return;
+      }
+
+      // If a special powerup is currently armed, cancel it back to normal bubble first
+      if (game.activePower) {
+        game.activePower = null;
+        if (game.savedNormalBeforePower) {
+          game.currentBubble = game.savedNormalBeforePower;
+          game.savedNormalBeforePower = null;
+        }
+      }
+
+      if (!game.currentBubble) return;
+
+      const currentColor = game.currentBubble.color;
+      const remaining = getRemainingColors();
+      const candidates = remaining.filter(c => c !== currentColor);
+
+      if (candidates.length === 0) {
+        showToast('🫧 Trên bảng chỉ còn 1 màu duy nhất!');
+        return;
+      }
+
+      const newColor = candidates[Math.floor(Math.random() * candidates.length)];
+      game.currentBubble = { kind: 'normal', color: newColor };
+      game.swapsLeft--;
+      game.shooterPop = 1;
+
+      // Cute sparkle burst at the launcher bubble
+      const pal = BUBBLE_COLORS[newColor] || BUBBLE_COLORS[0];
+      spawnBurst(game.shooterX, game.shooterY - game.R * 1.45, pal.light, 8, 2.8);
+      spawnBurst(game.shooterX, game.shooterY - game.R * 1.45, '#ffffff', 5, 2.2);
+
+      Sound.swap();
+      triggerShooterAnim('shoot-pop');
+      updateHUD();
+    }
+
+    function togglePowerUp(type) {
+      if (!game.active || game.ended || game.projectile) return;
+      if (game.activePower === type) {
+        // Deactivate and restore normal bubble
+        game.activePower = null;
+        if (game.savedNormalBeforePower) {
+          game.currentBubble = game.savedNormalBeforePower;
+          game.savedNormalBeforePower = null;
+        }
+        Sound.swap();
+        updateHUD();
+        return;
+      }
+
+      if (type === 'rainbow' && game.rainbows <= 0) return;
+      if (type === 'bomb' && game.bombs <= 0) return;
+
+      if (!game.activePower) {
+        game.savedNormalBeforePower = game.currentBubble;
+      }
+      game.activePower = type;
+      game.currentBubble = { kind: type, color: -1 };
+      Sound.swap();
+      updateHUD();
+    }
+
+    function shootBubble() {
+      if (!game.active || game.ended || game.projectile || game.shotsLeft <= 0) return;
+      if (!game.currentBubble) return;
+
+      const speed = Math.max(15, game.R * 0.92);
+      const b = game.currentBubble;
+
+      if (b.kind === 'rainbow') {
+        game.rainbows = Math.max(0, game.rainbows - 1);
+      } else if (b.kind === 'bomb') {
+        game.bombs = Math.max(0, game.bombs - 1);
+      }
+
+      game.projectile = {
+        x: game.shooterX,
+        y: game.shooterY - game.R * 1.45,
+        vx: Math.cos(game.aimAngle) * speed,
+        vy: Math.sin(game.aimAngle) * speed,
+        kind: b.kind,
+        color: b.color
+      };
+
+      game.shotsLeft--;
+      Sound.shoot();
+      triggerShooterAnim('shoot-pop');
+
+      // Advance queue
+      if (game.activePower) {
+        game.activePower = null;
+        game.currentBubble = game.savedNormalBeforePower || game.nextBubble;
+        game.savedNormalBeforePower = null;
+      } else {
+        game.currentBubble = game.nextBubble;
+        game.nextBubble = makeRandomBubble();
+      }
+      game.shooterPop = 0.85;
+      updateHUD();
+    }
+
+    function updateProjectile() {
+      const p = game.projectile;
+      if (!p) return;
+
+      const leftBound = game.leftMargin + game.R;
+      const rightBound = game.leftMargin + game.playWidth - game.R;
+      const topBound = game.topMargin + game.R;
+
+      // Sub-step movement to guarantee zero tunneling
+      const steps = 4;
+      const dx = p.vx / steps;
+      const dy = p.vy / steps;
+      let hit = false;
+
+      for (let s = 0; s < steps; s++) {
+        p.x += dx;
+        p.y += dy;
+
+        if (p.x <= leftBound) {
+          p.x = leftBound + (leftBound - p.x);
+          p.vx = Math.abs(p.vx);
+          p.wallSquish = 1;
+          spawnBurst(leftBound - game.R * 0.4, p.y, '#ffffff', 5, 2.2);
+          Sound.bounce();
+        } else if (p.x >= rightBound) {
+          p.x = rightBound - (p.x - rightBound);
+          p.vx = -Math.abs(p.vx);
+          p.wallSquish = 1;
+          spawnBurst(rightBound + game.R * 0.4, p.y, '#ffffff', 5, 2.2);
+          Sound.bounce();
+        }
+
+        if (p.y <= topBound) {
+          p.y = topBound;
+          hit = true;
+          break;
+        }
+
+        // Check collision with existing grid bubbles
+        const collideDistSq = (game.R * 1.82) * (game.R * 1.82);
+        for (let r = 0; r < MAX_GRID_ROWS && !hit; r++) {
+          for (let c = 0; c < rowCols(r); c++) {
+            if (!game.grid[r][c]) continue;
+            const pos = cellToXY(r, c);
+            const distSq = (p.x - pos.x) ** 2 + (p.y - pos.y) ** 2;
+            if (distSq <= collideDistSq) {
+              hit = true;
+              break;
+            }
+          }
+        }
+        if (hit) break;
+      }
+
+      if (hit) {
+        snapProjectile(p);
+      }
+    }
+
+    function snapProjectile(p) {
+      game.projectile = null;
+
+      // Find nearest empty valid cell in the hex grid
+      let bestR = -1, bestC = -1, bestDist = Infinity;
+      const approxR = Math.max(0, Math.min(MAX_GRID_ROWS - 1, Math.round((p.y - game.topMargin - game.R) / game.rowH)));
+
+      for (let r = Math.max(0, approxR - 2); r <= Math.min(MAX_GRID_ROWS - 1, approxR + 2); r++) {
+        for (let c = 0; c < rowCols(r); c++) {
+          if (game.grid[r][c]) continue;
+          // Must touch top row or an existing neighbor
+          const hasAnchor = r === 0 || getNeighbors(r, c).some(([nr, nc]) => !!game.grid[nr][nc]);
+          if (!hasAnchor) continue;
+          const pos = cellToXY(r, c);
+          const d = (p.x - pos.x) ** 2 + (p.y - pos.y) ** 2;
+          if (d < bestDist) {
+            bestDist = d;
+            bestR = r;
+            bestC = c;
+          }
+        }
+      }
+
+      // Emergency fallback: any empty cell near projectile
+      if (bestR === -1) {
+        for (let r = 0; r < MAX_GRID_ROWS; r++) {
+          for (let c = 0; c < rowCols(r); c++) {
+            if (game.grid[r][c]) continue;
+            const pos = cellToXY(r, c);
+            const d = (p.x - pos.x) ** 2 + (p.y - pos.y) ** 2;
+            if (d < bestDist) {
+              bestDist = d;
+              bestR = r;
+              bestC = c;
+            }
+          }
+        }
+      }
+
+      if (bestR === -1) return;
+
+      // Radial jelly bounce ripple on adjacent (and 2nd-ring) bubbles
+      const impactPos = cellToXY(bestR, bestC);
+      const firstRing = getNeighbors(bestR, bestC);
+      const rippled = new Set([`${bestR},${bestC}`]);
+
+      for (const [nr, nc] of firstRing) {
+        const key = `${nr},${nc}`;
+        rippled.add(key);
+        const nCell = game.grid[nr][nc];
+        if (nCell) {
+          const nPos = cellToXY(nr, nc);
+          const dx = nPos.x - impactPos.x;
+          const dy = nPos.y - impactPos.y;
+          const len = Math.hypot(dx, dy) || 1;
+          nCell.wobble = 1;
+          nCell.bounceX = dx / len;
+          nCell.bounceY = dy / len;
+        }
+      }
+
+      // Softer ripple for 2nd ring neighbors
+      for (const [nr, nc] of firstRing) {
+        for (const [r2, c2] of getNeighbors(nr, nc)) {
+          const key2 = `${r2},${c2}`;
+          if (rippled.has(key2)) continue;
+          rippled.add(key2);
+          const cell2 = game.grid[r2][c2];
+          if (cell2) {
+            const pos2 = cellToXY(r2, c2);
+            const dx = pos2.x - impactPos.x;
+            const dy = pos2.y - impactPos.y;
+            const len = Math.hypot(dx, dy) || 1;
+            cell2.wobble = Math.max(cell2.wobble || 0, 0.58);
+            cell2.bounceX = (dx / len) * 0.55;
+            cell2.bounceY = (dy / len) * 0.55;
+          }
+        }
+      }
+
+      if (p.kind === 'bomb') {
+        resolveStarBomb(bestR, bestC);
+      } else if (p.kind === 'rainbow') {
+        resolveRainbow(bestR, bestC);
+      } else {
+        const spd = Math.hypot(p.vx, p.vy) || 1;
+        game.grid[bestR][bestC] = {
+          type: 'normal',
+          color: p.color,
+          wobble: 1,
+          bounceX: (p.vx / spd) * 0.85,
+          bounceY: (p.vy / spd) * 0.85,
+          phase: Math.random() * Math.PI * 2
+        };
+        resolveNormalMatch(bestR, bestC, p.color);
+      }
+
+      // Refresh shooter colors if a color was completely eliminated
+      ensureValidShooterColors();
+      updateHUD();
+      checkWinLose();
+    }
+
+    function collectSameColorGroup(startR, startC, colorId) {
+      const visited = new Set([`${startR},${startC}`]);
+      const queue = [[startR, startC]];
+      const group = [[startR, startC]];
+
+      while (queue.length > 0) {
+        const [r, c] = queue.shift();
+        for (const [nr, nc] of getNeighbors(r, c)) {
+          const cell = game.grid[nr][nc];
+          const k = `${nr},${nc}`;
+          if (cell && cell.type === 'normal' && cell.color === colorId && !visited.has(k)) {
+            visited.add(k);
+            queue.push([nr, nc]);
+            group.push([nr, nc]);
+          }
+        }
+      }
+      return group;
+    }
+
+    function resolveNormalMatch(r, c, colorId) {
+      const group = collectSameColorGroup(r, c, colorId);
+      if (group.length >= 3) {
+        popCellsAndSideEffects(group);
+        advanceComboStreak();
+        dropFloatingBubbles();
+      } else {
+        Sound.stick();
+        game.comboStreak = 0;
+      }
+    }
+
+    function resolveRainbow(r, c) {
+      game.grid[r][c] = { type: 'rainbow', color: -1, wobble: 1 };
+      const neighbors = getNeighbors(r, c);
+      const colorsTouched = new Set();
+      for (const [nr, nc] of neighbors) {
+        const cell = game.grid[nr][nc];
+        if (cell && cell.type === 'normal') colorsTouched.add(cell.color);
+      }
+
+      const toPopMap = new Map();
+      toPopMap.set(`${r},${c}`, [r, c]);
+
+      // Pop any touched color cluster of size >= 2 (making 3+ with rainbow)
+      for (const colorId of colorsTouched) {
+        for (const [nr, nc] of neighbors) {
+          const cell = game.grid[nr][nc];
+          if (cell && cell.type === 'normal' && cell.color === colorId) {
+            const grp = collectSameColorGroup(nr, nc, colorId);
+            if (grp.length >= 2) {
+              for (const pos of grp) toPopMap.set(`${pos[0]},${pos[1]}`, pos);
+            }
+          }
+        }
+      }
+
+      // If rainbow didn't find a size>=2 cluster, pop all directly adjacent normal bubbles so it's always helpful
+      if (toPopMap.size === 1) {
+        for (const [nr, nc] of neighbors) {
+          const cell = game.grid[nr][nc];
+          if (cell && cell.type === 'normal') {
+            toPopMap.set(`${nr},${nc}`, [nr, nc]);
+          }
+        }
+      }
+
+      popCellsAndSideEffects(Array.from(toPopMap.values()));
+      dropFloatingBubbles();
+    }
+
+    function resolveStarBomb(r, c) {
+      Sound.bomb();
+      const center = cellToXY(r, c);
+      spawnBurst(center.x, center.y, '#facc15', 26, 5.5);
+      spawnBurst(center.x, center.y, '#fb923c', 16, 4.2);
+
+      const blastRadiusSq = (game.R * 4.35) ** 2;
+      let poppedCount = 0;
+
+      for (let rr = 0; rr < MAX_GRID_ROWS; rr++) {
+        for (let cc = 0; cc < rowCols(rr); cc++) {
+          const cell = game.grid[rr][cc];
+          if (!cell) continue;
+          const pos = cellToXY(rr, cc);
+          const dSq = (pos.x - center.x) ** 2 + (pos.y - center.y) ** 2;
+          if (dSq <= blastRadiusSq) {
+            if (cell.type === 'chick') {
+              rescueChickAt(rr, cc);
+            } else {
+              const col = cell.color >= 0 ? BUBBLE_COLORS[cell.color].fill : '#cbd5e1';
+              spawnBurst(pos.x, pos.y, col, 8, 3.2);
+              game.grid[rr][cc] = null;
+              game.score += 10;
+              poppedCount++;
+            }
+          }
+        }
+      }
+
+      if (poppedCount > 0) {
+        addFloatingText(center.x, center.y - 10, `⭐ +${poppedCount * 10}`, '#ea580c');
+      }
+      dropFloatingBubbles();
+    }
+
+    function popCellsAndSideEffects(cells) {
+      const adjFrozen = new Set();
+      const adjChicks = new Set();
+
+      cells.forEach(([r, c], idx) => {
+        const cell = game.grid[r][c];
+        if (!cell) return;
+        const pos = cellToXY(r, c);
+        const col = cell.color >= 0 ? BUBBLE_COLORS[cell.color].fill : '#f472b6';
+        spawnBurst(pos.x, pos.y, col, 10, 3.4);
+        Sound.pop(idx);
+
+        // Inspect neighbors for frozen bubbles or chick cages
+        for (const [nr, nc] of getNeighbors(r, c)) {
+          const nCell = game.grid[nr][nc];
+          if (!nCell) continue;
+          if (nCell.type === 'frozen') adjFrozen.add(`${nr},${nc}`);
+          else if (nCell.type === 'chick') adjChicks.add(`${nr},${nc}`);
+        }
+
+        game.grid[r][c] = null;
+        game.score += 10;
+      });
+
+      if (cells.length > 0) {
+        const mid = cellToXY(cells[0][0], cells[0][1]);
+        addFloatingText(mid.x, mid.y, `+${cells.length * 10}`, '#0284c7');
+      }
+
+      // Thaw adjacent frozen bubbles
+      for (const key of adjFrozen) {
+        const [fr, fc] = key.split(',').map(Number);
+        const fCell = game.grid[fr][fc];
+        if (fCell && fCell.type === 'frozen') {
+          fCell.type = 'normal';
+          fCell.wobble = 1;
+          const pos = cellToXY(fr, fc);
+          spawnBurst(pos.x, pos.y, '#bae6fd', 12, 3.6);
+          Sound.thaw();
+        }
+      }
+
+      // Rescue adjacent chick cages
+      for (const key of adjChicks) {
+        const [cr, cc] = key.split(',').map(Number);
+        if (game.grid[cr][cc]?.type === 'chick') {
+          rescueChickAt(cr, cc);
+        }
+      }
+    }
+
+    function rescueChickAt(r, c) {
+      const pos = cellToXY(r, c);
+      game.grid[r][c] = null;
+      game.chicksRescued++;
+      game.score += 100;
+
+      spawnBurst(pos.x, pos.y, '#fde047', 14, 3.8);
+      spawnBurst(pos.x, pos.y, '#ffffff', 8, 2.5);
+      addFloatingText(pos.x, pos.y - 12, '🐣 +100', '#d97706');
+
+      game.rescuedChicks.push({
+        x: pos.x,
+        y: pos.y,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: 1.5,
+        sway: Math.random() * Math.PI * 2,
+        scale: 1
+      });
+
+      Sound.chick();
+      triggerShooterAnim('cheer');
+    }
+
+    function dropFloatingBubbles() {
+      const anchored = computeAnchoredSet(game.grid);
+      let droppedCount = 0;
+
+      for (let r = 0; r < MAX_GRID_ROWS; r++) {
+        for (let c = 0; c < rowCols(r); c++) {
+          const cell = game.grid[r][c];
+          if (!cell || anchored.has(`${r},${c}`)) continue;
+
+          if (cell.type === 'chick') {
+            rescueChickAt(r, c);
+          } else {
+            const pos = cellToXY(r, c);
+            game.fallingBubbles.push({
+              x: pos.x,
+              y: pos.y,
+              vx: (Math.random() - 0.5) * 2.6,
+              vy: -1.6 - Math.random() * 1.5,
+              type: cell.type,
+              color: cell.color
+            });
+            game.grid[r][c] = null;
+            game.score += 20;
+            Sound.drop(droppedCount);
+            droppedCount++;
+          }
+        }
+      }
+
+      if (droppedCount > 0) {
+        addFloatingText(game.width / 2, game.height * 0.44, `Rơi tự do! +${droppedCount * 20}`, '#16a34a');
+      }
+    }
+
+    function advanceComboStreak() {
+      game.comboStreak++;
+      if (game.comboStreak >= 5) {
+        game.comboStreak = 0;
+        game.rainbows++;
+        Sound.powerReady();
+        showToast('🌈 Chuỗi 5! Nhận thêm 1 Bóng Cầu Vồng!');
+      }
+    }
+
+    function ensureValidShooterColors() {
+      const remaining = getRemainingColors();
+      if (game.currentBubble && game.currentBubble.kind === 'normal' && !remaining.includes(game.currentBubble.color)) {
+        game.currentBubble.color = remaining[Math.floor(Math.random() * remaining.length)];
+      }
+      if (game.nextBubble && game.nextBubble.kind === 'normal' && !remaining.includes(game.nextBubble.color)) {
+        game.nextBubble.color = remaining[Math.floor(Math.random() * remaining.length)];
+      }
+      if (game.savedNormalBeforePower && !remaining.includes(game.savedNormalBeforePower.color)) {
+        game.savedNormalBeforePower.color = remaining[Math.floor(Math.random() * remaining.length)];
+      }
+    }
+
+    function checkWinLose() {
+      if (game.ended) return;
+
+      // 1. Win condition: all chicks rescued
+      if (game.chicksRescued >= game.chicksTotal) {
+        finishLevel(true, 'Tất cả gà con đã được giải cứu an toàn!');
+        return;
+      }
+
+      // 2. Danger line check
+      for (let r = game.dangerRow; r < MAX_GRID_ROWS; r++) {
+        for (let c = 0; c < rowCols(r); c++) {
+          if (game.grid[r][c]) {
+            finishLevel(false, 'Bóng đã chạm vạch nguy hiểm phía dưới!');
+            return;
+          }
+        }
+      }
+
+      // 3. Out of shots
+      if (game.shotsLeft <= 0 && !game.projectile) {
+        finishLevel(false, 'Đã hết lượt bắn mà vẫn còn gà con bị kẹt!');
+      }
+    }
+
+    function finishLevel(won, reason) {
+      game.ended = true;
+      game.active = false;
+
+      let timeBonus = 0;
+      let shotBonus = 0;
+      let stars = 0;
+
+      if (won) {
+        timeBonus = Math.max(0, Math.floor(game.timeLeft)) * 10;
+        shotBonus = Math.max(0, game.shotsLeft) * 50;
+        const totalScore = game.score + timeBonus + shotBonus;
+        game.score = totalScore;
+
+        const timeRatio = game.timeLeft / game.cfg.timeSec;
+        const shotRatio = game.shotsLeft / game.cfg.shots;
+        const star3Threshold = game.chicksTotal * 100 + 350;
+
+        stars = 1;
+        if (timeRatio >= 0.2 || shotRatio >= 0.2) stars = 2;
+        if (timeRatio >= 0.4 && totalScore >= star3Threshold) stars = 3;
+
+        // Save progress
+        const prevStars = saveData.stars[game.level] || 0;
+        if (stars > prevStars) saveData.stars[game.level] = stars;
+        const prevBest = saveData.bestScores[game.level] || 0;
+        if (totalScore > prevBest) saveData.bestScores[game.level] = totalScore;
+        if (game.level >= saveData.unlockedLevel && game.level < MAX_LEVEL) {
+          saveData.unlockedLevel = game.level + 1;
+        }
+        persistSaveData();
+        Sound.win();
+      } else {
+        Sound.lose();
+      }
+
+      setTimeout(() => {
+        openResultModal(won, reason, stars, timeBonus, shotBonus);
+      }, won ? 650 : 350);
+    }
+
+    /* =========================================================
+       7. VISUAL PARTICLES, FALLING BUBBLES & RESCUED CHICKS
+       ========================================================= */
+    function spawnBurst(x, y, color, count = 10, speed = 3.2) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const spd = speed * (0.45 + Math.random() * 0.75);
+        game.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 0.6,
+          r: 2.5 + Math.random() * 3.5,
+          color,
+          life: 1
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color = '#0284c7') {
+      game.floatingTexts.push({
+        x: Math.max(48, Math.min(game.width - 48, x)),
+        y,
+        text,
+        color,
+        life: 1
+      });
+    }
+
+    function updateEffects() {
+      // Update pop particles
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const p = game.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.life -= 0.032;
+        if (p.life <= 0) game.particles.splice(i, 1);
+      }
+
+      // Update falling disconnected bubbles
+      for (let i = game.fallingBubbles.length - 1; i >= 0; i--) {
+        const b = game.fallingBubbles[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vy += 0.34;
+        if (b.y > game.height + 40) {
+          game.fallingBubbles.splice(i, 1);
+        }
+      }
+
+      // Update rescued chicks floating down on parachutes
+      for (let i = game.rescuedChicks.length - 1; i >= 0; i--) {
+        const ch = game.rescuedChicks[i];
+        ch.sway += 0.07;
+        ch.x += ch.vx + Math.sin(ch.sway) * 0.8;
+        ch.y += ch.vy;
+        if (ch.y > game.height + 50) {
+          game.rescuedChicks.splice(i, 1);
+        }
+      }
+
+      // Update floating score texts
+      for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = game.floatingTexts[i];
+        ft.y -= 1.05;
+        ft.life -= 0.022;
+        if (ft.life <= 0) game.floatingTexts.splice(i, 1);
+      }
+
+      // Decay bubble wobble & shooter bounce
+      if (game.shooterPop > 0) {
+        game.shooterPop = Math.max(0, game.shooterPop - 0.085);
+      }
+      if (game.projectile && game.projectile.wallSquish > 0) {
+        game.projectile.wallSquish = Math.max(0, game.projectile.wallSquish - 0.14);
+      }
+
+      for (let r = 0; r < game.grid.length; r++) {
+        const row = game.grid[r];
+        if (!row) continue;
+        for (let c = 0; c < row.length; c++) {
+          const cell = row[c];
+          if (cell && cell.wobble > 0) {
+            cell.wobble = Math.max(0, cell.wobble - 0.055);
+          }
+        }
+      }
+    }
+
+    /* =========================================================
+       8. CANVAS RENDERING (HEX GRID, BUBBLES, CHICKS, AIM LINE)
+       ========================================================= */
+    function drawBubble(x, y, radius, type, colorId, timeSec = 0, scaleX = 1, scaleY = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      if (scaleX !== 1 || scaleY !== 1) {
+        ctx.scale(scaleX, scaleY);
+      }
+
+      if (type === 'chick') {
+        // Translucent glossy Bubble Cage
+        const grad = ctx.createRadialGradient(-radius * 0.3, -radius * 0.3, radius * 0.1, 0, 0, radius);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+        grad.addColorStop(0.52, 'rgba(186, 230, 253, 0.42)');
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0.72)');
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.99, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+        ctx.stroke();
+
+        // Cute baby chick inside
+        const bob = Math.sin(timeSec * 4.5) * 1.4;
+        ctx.translate(0, bob);
+        drawCuteChickCanvas(radius * 0.66);
+
+        // Top gloss highlight
+        ctx.translate(0, -bob);
+        ctx.beginPath();
+        ctx.ellipse(-radius * 0.34, -radius * 0.36, radius * 0.25, radius * 0.13, -0.6, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      if (type === 'stone') {
+        const grad = ctx.createRadialGradient(-radius * 0.3, -radius * 0.32, radius * 0.1, 0, 0, radius);
+        grad.addColorStop(0, '#e2e8f0');
+        grad.addColorStop(0.58, '#94a3b8');
+        grad.addColorStop(1, '#475569');
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.96, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#334155';
+        ctx.stroke();
+
+        // Soft highlight
+        ctx.beginPath();
+        ctx.ellipse(-radius * 0.3, -radius * 0.36, radius * 0.24, radius * 0.12, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.fill();
+
+        // Cute sleepy pebble eyes
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-radius * 0.42, 0);
+        ctx.quadraticCurveTo(-radius * 0.28, radius * 0.12, -radius * 0.14, 0);
+        ctx.moveTo(radius * 0.14, 0);
+        ctx.quadraticCurveTo(radius * 0.28, radius * 0.12, radius * 0.42, 0);
+        ctx.stroke();
+
+        // Tiny mouth
+        ctx.beginPath();
+        ctx.arc(0, radius * 0.22, radius * 0.1, 0, Math.PI);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      if (type === 'rainbow') {
+        const angle = timeSec * 1.4;
+        const grad = ctx.createLinearGradient(
+          Math.cos(angle) * -radius, Math.sin(angle) * -radius,
+          Math.cos(angle) * radius, Math.sin(angle) * radius
+        );
+        grad.addColorStop(0, '#ff5263');
+        grad.addColorStop(0.25, '#facc15');
+        grad.addColorStop(0.5, '#4ade80');
+        grad.addColorStop(0.75, '#38bdf8');
+        grad.addColorStop(1, '#c084fc');
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.98, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Glossy sheen
+        ctx.beginPath();
+        ctx.ellipse(-radius * 0.3, -radius * 0.34, radius * 0.28, radius * 0.14, -0.55, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${Math.round(radius * 0.95)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🌈', 0, 1);
+        ctx.restore();
+        return;
+      }
+
+      if (type === 'bomb') {
+        const pulse = 1 + Math.sin(timeSec * 6) * 0.04;
+        ctx.scale(pulse, pulse);
+        const grad = ctx.createRadialGradient(-radius * 0.25, -radius * 0.25, radius * 0.1, 0, 0, radius);
+        grad.addColorStop(0, '#fef9c3');
+        grad.addColorStop(0.5, '#fb923c');
+        grad.addColorStop(1, '#dc2626');
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.98, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = '#fef08a';
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${Math.round(radius * 1.05)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⭐', 0, 1);
+        ctx.restore();
+        return;
+      }
+
+      // Normal or Frozen Cute Jelly Bubble
+      const pal = BUBBLE_COLORS[colorId] || BUBBLE_COLORS[0];
+
+      // Soft drop shadow inside canvas for 3D depth
+      ctx.beginPath();
+      ctx.arc(0, radius * 0.08, radius * 0.94, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
+      ctx.fill();
+
+      // Main juicy candy gradient
+      const grad = ctx.createRadialGradient(-radius * 0.3, -radius * 0.36, radius * 0.08, 0, 0, radius * 1.02);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.22, pal.light);
+      grad.addColorStop(0.66, pal.fill);
+      grad.addColorStop(1, pal.dark);
+
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.96, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Bottom reflected rim-light (makes bubble look translucent & jelly-like)
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.82, 0.22 * Math.PI, 0.78 * Math.PI);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+      ctx.lineWidth = Math.max(1.5, radius * 0.12);
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // Crisp cute outline
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.96, 0, Math.PI * 2);
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.stroke();
+
+      // Subtle top-left glossy highlight + tiny sparkle dot
+      ctx.beginPath();
+      ctx.ellipse(-radius * 0.34, -radius * 0.42, radius * 0.26, radius * 0.13, -0.55, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(-radius * 0.56, -radius * 0.18, radius * 0.075, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+      ctx.fill();
+
+      // Kawaii cute face on the bubble!
+      drawCuteBubbleFace(radius, colorId, timeSec);
+
+      // Frozen Ice Shell overlay
+      if (type === 'frozen') {
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.99, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.48)';
+        ctx.fill();
+        ctx.lineWidth = 2.8;
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.stroke();
+
+        // Snowflake crystal lines
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.lineWidth = 1.7;
+        const s = radius * 0.48;
+        for (let a = 0; a < 3; a++) {
+          const ang = (a * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * -s, Math.sin(ang) * -s);
+          ctx.lineTo(Math.cos(ang) * s, Math.sin(ang) * s);
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawCuteBubbleFace(r, colorId, timeSec) {
+      // Occasional cute blink
+      const blinkCycle = (timeSec + colorId * 1.13) % 4.2;
+      const isBlinking = blinkCycle > 4.04;
+
+      const eyeX = r * 0.28;
+      const eyeY = r * 0.04;
+      const eyeR = Math.max(1.8, r * 0.135);
+
+      // Eyes
+      ctx.fillStyle = '#291620';
+      ctx.strokeStyle = '#291620';
+      ctx.lineWidth = Math.max(1.3, r * 0.09);
+      ctx.lineCap = 'round';
+
+      if (isBlinking) {
+        ctx.beginPath();
+        ctx.moveTo(-eyeX - eyeR, eyeY);
+        ctx.quadraticCurveTo(-eyeX, eyeY - eyeR * 0.8, -eyeX + eyeR, eyeY);
+        ctx.moveTo(eyeX - eyeR, eyeY);
+        ctx.quadraticCurveTo(eyeX, eyeY - eyeR * 0.8, eyeX + eyeR, eyeY);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(-eyeX, eyeY, eyeR, 0, Math.PI * 2);
+        ctx.arc(eyeX, eyeY, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sparkly white eye catchlights
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-eyeX - eyeR * 0.32, eyeY - eyeR * 0.32, eyeR * 0.42, 0, Math.PI * 2);
+        ctx.arc(eyeX - eyeR * 0.32, eyeY - eyeR * 0.32, eyeR * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Rosy kawaii cheeks
+      ctx.fillStyle = 'rgba(255, 182, 193, 0.58)';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.46, r * 0.21, r * 0.14, r * 0.085, 0, 0, Math.PI * 2);
+      ctx.ellipse(r * 0.46, r * 0.21, r * 0.14, r * 0.085, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cute tiny smile (varies slightly by color for extra charm)
+      ctx.strokeStyle = '#291620';
+      ctx.lineWidth = Math.max(1.2, r * 0.085);
+      ctx.beginPath();
+      if (colorId % 3 === 0) {
+        // Sweet U smile
+        ctx.arc(0, r * 0.18, r * 0.14, 0.12 * Math.PI, 0.88 * Math.PI);
+      } else if (colorId % 3 === 1) {
+        // Cat-like "w" smile
+        ctx.moveTo(-r * 0.16, r * 0.22);
+        ctx.quadraticCurveTo(-r * 0.08, r * 0.33, 0, r * 0.22);
+        ctx.quadraticCurveTo(r * 0.08, r * 0.33, r * 0.16, r * 0.22);
+      } else {
+        // Happy open smile
+        ctx.arc(0, r * 0.17, r * 0.15, 0.08 * Math.PI, 0.92 * Math.PI);
+        ctx.fillStyle = '#fb7185';
+        ctx.fill();
+      }
+      ctx.stroke();
+    }
+
+    function drawCuteChickCanvas(r) {
+      // Body
+      ctx.beginPath();
+      ctx.arc(0, r * 0.1, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde047';
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = '#d97706';
+      ctx.stroke();
+
+      // Eyes
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(-r * 0.34, -r * 0.05, r * 0.16, 0, Math.PI * 2);
+      ctx.arc(r * 0.34, -r * 0.05, r * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eye shines
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-r * 0.39, -r * 0.1, r * 0.06, 0, Math.PI * 2);
+      ctx.arc(r * 0.29, -r * 0.1, r * 0.06, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cheeks
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.65)';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.56, r * 0.22, r * 0.18, r * 0.1, 0, 0, Math.PI * 2);
+      ctx.ellipse(r * 0.56, r * 0.22, r * 0.18, r * 0.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Beak
+      ctx.beginPath();
+      ctx.moveTo(0, r * 0.05);
+      ctx.lineTo(-r * 0.2, r * 0.32);
+      ctx.lineTo(r * 0.2, r * 0.32);
+      ctx.closePath();
+      ctx.fillStyle = '#f97316';
+      ctx.fill();
+    }
+
+    function drawParachuteChick(ch) {
+      ctx.save();
+      ctx.translate(ch.x, ch.y);
+      const r = game.R * 0.72;
+
+      // Parachute canopy
+      ctx.beginPath();
+      ctx.arc(0, -r * 1.45, r * 1.25, Math.PI, 0);
+      ctx.closePath();
+      ctx.fillStyle = '#fb7185';
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      // Parachute strings
+      ctx.strokeStyle = 'rgba(71, 85, 105, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-r * 1.1, -r * 1.45);
+      ctx.lineTo(-r * 0.35, -r * 0.3);
+      ctx.moveTo(r * 1.1, -r * 1.45);
+      ctx.lineTo(r * 0.35, -r * 0.3);
+      ctx.stroke();
+
+      drawCuteChickCanvas(r);
+      ctx.restore();
+    }
+
+    function drawAimTrajectory() {
+      if (!game.active || game.ended || game.projectile || game.cancelAim) return;
+      if (!game.currentBubble) return;
+
+      const leftBound = game.leftMargin + game.R;
+      const rightBound = game.leftMargin + game.playWidth - game.R;
+      const topBound = game.topMargin + game.R;
+
+      let x = game.shooterX;
+      let y = game.shooterY - game.R * 1.45;
+      let vx = Math.cos(game.aimAngle);
+      let vy = Math.sin(game.aimAngle);
+
+      const dotStep = 15;
+      const maxSteps = game.level <= 20 ? 44 : 34;
+      const collideDistSq = (game.R * 1.78) ** 2;
+
+      const accent = game.currentBubble.kind === 'normal'
+        ? BUBBLE_COLORS[game.currentBubble.color].fill
+        : (game.currentBubble.kind === 'rainbow' ? '#ec4899' : '#f59e0b');
+
+      ctx.save();
+      for (let i = 1; i <= maxSteps; i++) {
+        // Fine substeps for accurate wall bounce & collision stop
+        let stopped = false;
+        for (let sub = 0; sub < 3; sub++) {
+          x += vx * (dotStep / 3);
+          y += vy * (dotStep / 3);
+
+          if (x <= leftBound) {
+            x = leftBound + (leftBound - x);
+            vx = Math.abs(vx);
+          } else if (x >= rightBound) {
+            x = rightBound - (x - rightBound);
+            vx = -Math.abs(vx);
+          }
+
+          if (y <= topBound) {
+            stopped = true;
+            break;
+          }
+
+          for (let r = 0; r < MAX_GRID_ROWS && !stopped; r++) {
+            for (let c = 0; c < rowCols(r); c++) {
+              if (!game.grid[r][c]) continue;
+              const pos = cellToXY(r, c);
+              if ((x - pos.x) ** 2 + (y - pos.y) ** 2 <= collideDistSq) {
+                stopped = true;
+                break;
+              }
+            }
+          }
+          if (stopped) break;
+        }
+
+        const alpha = Math.max(0.18, 0.92 - i / (maxSteps + 6));
+        const dotR = Math.max(2.6, 5.2 - i * 0.05);
+        ctx.beginPath();
+        ctx.arc(x, y, dotR, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = alpha;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = accent;
+        ctx.stroke();
+
+        if (stopped) {
+          // Target ring preview
+          ctx.beginPath();
+          ctx.arc(x, y, game.R * 0.6, 0, Math.PI * 2);
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 2;
+          ctx.globalAlpha = 0.55;
+          ctx.stroke();
+          break;
+        }
+      }
+      ctx.restore();
+    }
+
+    function render(now) {
+      const timeSec = now * 0.001;
+      ctx.clearRect(0, 0, game.width, game.height);
+
+      // Playfield side walls subtle highlight
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.fillRect(game.leftMargin, 0, game.playWidth, game.height);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(game.leftMargin, 0);
+      ctx.lineTo(game.leftMargin, game.height);
+      ctx.moveTo(game.leftMargin + game.playWidth, 0);
+      ctx.lineTo(game.leftMargin + game.playWidth, game.height);
+      ctx.stroke();
+      ctx.restore();
+
+      // Danger line
+      ctx.save();
+      ctx.setLineDash([7, 7]);
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(game.leftMargin + 4, game.dangerY);
+      ctx.lineTo(game.leftMargin + game.playWidth - 4, game.dangerY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw Hex Grid
+      for (let r = 0; r < game.grid.length; r++) {
+        const row = game.grid[r];
+        if (!row) continue;
+        for (let c = 0; c < row.length; c++) {
+          const cell = row[c];
+          if (!cell) continue;
+          const pos = cellToXY(r, c);
+          let ox = 0, oy = 0, sx = 1, sy = 1;
+          if (cell.wobble > 0) {
+            const damp = cell.wobble * cell.wobble;
+            const osc = Math.sin((1 - cell.wobble) * Math.PI * 3.6);
+            const push = osc * damp * game.R * 0.28;
+            ox = (cell.bounceX || 0) * push;
+            oy = (cell.bounceY !== undefined ? cell.bounceY : 1) * push;
+            const squash = osc * damp * 0.17;
+            sx = 1 + squash;
+            sy = 1 - squash;
+          }
+          drawBubble(pos.x + ox, pos.y + oy, game.R, cell.type, cell.color, timeSec + (cell.phase || 0), sx, sy);
+        }
+      }
+
+      // Draw Aiming Dotted Trajectory
+      drawAimTrajectory();
+
+      // Draw Loaded Bubble right above the selected character
+      if (game.currentBubble && !game.projectile) {
+        const bx = game.shooterX + Math.cos(game.aimAngle) * (game.R * 0.4);
+        const by = game.shooterY - game.R * 1.45 + Math.sin(game.aimAngle) * (game.R * 0.2);
+        let sx = 1, sy = 1;
+        if (game.shooterPop > 0) {
+          const osc = Math.sin((1 - game.shooterPop) * Math.PI * 2.5) * game.shooterPop * 0.22;
+          sx = 1 + osc;
+          sy = 1 - osc;
+        }
+        drawBubble(bx, by, game.R * 1.02, game.currentBubble.kind, game.currentBubble.color, timeSec, sx, sy);
+      }
+
+      // Draw Flying Projectile
+      if (game.projectile) {
+        let sx = 1, sy = 1;
+        if (game.projectile.wallSquish > 0) {
+          const sq = game.projectile.wallSquish * 0.22;
+          sx = 1 - sq;
+          sy = 1 + sq;
+        }
+        drawBubble(game.projectile.x, game.projectile.y, game.R, game.projectile.kind, game.projectile.color, timeSec, sx, sy);
+      }
+
+      // Draw Falling Bubbles
+      for (const b of game.fallingBubbles) {
+        drawBubble(b.x, b.y, game.R * 0.94, b.type, b.color, timeSec);
+      }
+
+      // Draw Rescued Chicks with Parachutes
+      for (const ch of game.rescuedChicks) {
+        drawParachuteChick(ch);
+      }
+
+      // Draw Pop Particles
+      for (const p of game.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw Floating Score Texts
+      for (const ft of game.floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = '800 17px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+    }
+
+    function gameLoop(now) {
+      if (game.active && !game.ended) {
+        // Countdown timer
+        const dt = (now - game.lastTimerTick) / 1000;
+        game.lastTimerTick = now;
+        if (dt > 0 && dt < 0.5) {
+          const prevSec = Math.ceil(game.timeLeft);
+          game.timeLeft = Math.max(0, game.timeLeft - dt);
+          if (Math.ceil(game.timeLeft) !== prevSec) {
+            updateTimerUI();
+          }
+          if (game.timeLeft <= 0) {
+            finishLevel(false, 'Hết giờ mất rồi! Hãy thử lại nhanh tay hơn nhé!');
+          }
+        }
+        updateProjectile();
+      } else {
+        game.lastTimerTick = now;
+      }
+
+      updateEffects();
+      if (document.getElementById('gameScreen').classList.contains('active')) {
+        render(now);
+      }
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* =========================================================
+       9. POINTER / TOUCH / KEYBOARD INPUT
+       ========================================================= */
+    let activePointerId = null;
+
+    function updateAimFromClient(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      // Only cancel shot if user drags noticeably below the canvas area
+      if (y > game.height + 30) {
+        game.cancelAim = true;
+        return;
+      }
+      game.cancelAim = false;
+
+      const originX = game.shooterX;
+      const originY = game.shooterY - game.R * 1.45;
+      const dx = x - originX;
+      const dy = Math.min(-12, y - originY);
+      let angle = Math.atan2(dy, dx);
+
+      // Clamp angle so player can't shoot horizontally or downwards
+      const minAng = -Math.PI + 0.16;
+      const maxAng = -0.16;
+      angle = Math.max(minAng, Math.min(maxAng, angle));
+
+      game.aimAngle = angle;
+
+      // Gently tilt the character SVG toward aim direction
+      const tiltDeg = ((angle + Math.PI / 2) * 180 / Math.PI) * 0.22;
+      if (!shooterCharWrap.classList.contains('shoot-pop') && !shooterCharWrap.classList.contains('cheer')) {
+        shooterCharWrap.style.transform = `translateX(-50%) rotate(${tiltDeg.toFixed(1)}deg)`;
+      }
+    }
+
+    // Prevent default touch scrolling/zooming on canvas (iOS Safari safeguard)
+    canvas.addEventListener('touchstart', (e) => {
+      if (game.active && !game.ended) e.preventDefault();
+    }, { passive: false });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!game.active || game.ended) return;
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      Sound.unlock();
+      e.preventDefault();
+      activePointerId = e.pointerId;
+      game.isAiming = true;
+      game.cancelAim = false;
+      updateAimFromClient(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!game.active || game.ended) return;
+      if (game.isAiming && (activePointerId === null || e.pointerId === activePointerId)) {
+        updateAimFromClient(e.clientX, e.clientY);
+      } else if (!game.isAiming && e.pointerType === 'mouse') {
+        const rect = canvas.getBoundingClientRect();
+        if (
+          e.clientX >= rect.left && e.clientX <= rect.right &&
+          e.clientY >= rect.top && e.clientY <= rect.bottom
+        ) {
+          updateAimFromClient(e.clientX, e.clientY);
+        }
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!game.isAiming) return;
+      if (activePointerId !== null && e.pointerId !== activePointerId) return;
+      game.isAiming = false;
+      activePointerId = null;
+      updateAimFromClient(e.clientX, e.clientY);
+      if (!game.cancelAim) {
+        shootBubble();
+      }
+      game.cancelAim = false;
+    });
+
+    window.addEventListener('pointercancel', (e) => {
+      if (activePointerId !== null && e.pointerId !== activePointerId) return;
+      game.isAiming = false;
+      activePointerId = null;
+      game.cancelAim = false;
+    });
+
+    canvas.addEventListener('pointercancel', () => {
+      game.isAiming = false;
+      game.cancelAim = false;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!game.active || game.ended) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        swapShooterBubble();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('gameScreen').classList.contains('active')) {
+        resizeCanvas();
+      }
+    });
+
+    /* =========================================================
+       10. UI RENDERING & SCREEN NAVIGATION
+       ========================================================= */
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      if (screenId === 'startScreen') {
+        renderStartScreen();
+      } else if (screenId === 'mapScreen') {
+        renderMapScreen();
+      }
+    }
+
+    function applyCharacterTheme() {
+      const meta = getCharMeta(saveData.charKey);
+      document.documentElement.style.setProperty('--char-accent', meta.accent);
+      shooterCharWrap.innerHTML = getCharacterSVG(meta.key);
+      document.getElementById('modalChar').innerHTML = getCharacterSVG(meta.key);
+    }
+
+    function triggerShooterAnim(cls) {
+      shooterCharWrap.classList.remove('shoot-pop', 'cheer');
+      void shooterCharWrap.offsetWidth;
+      shooterCharWrap.classList.add(cls);
+      setTimeout(() => shooterCharWrap.classList.remove(cls), cls === 'cheer' ? 560 : 250);
+    }
+
+    function renderStartScreen() {
+      applyCharacterTheme();
+      document.getElementById('startTotalStars').textContent = getTotalStars();
+      document.getElementById('btnPlayContinue').textContent = `▶ CHƠI NGAY (Lv. ${saveData.unlockedLevel})`;
+
+      const grid = document.getElementById('charSelectorGrid');
+      grid.innerHTML = '';
+      CHARACTERS.forEach(ch => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `char-card ${saveData.charKey === ch.key ? 'selected' : ''}`;
+        btn.style.setProperty('--char-accent', ch.accent);
+        btn.innerHTML = `
+          <div class="char-svg-box">${getCharacterSVG(ch.key)}</div>
+          <div class="char-name">${ch.name}</div>
+        `;
+        btn.addEventListener('click', () => {
+          Sound.unlock();
+          Sound.swap();
+          saveData.charKey = ch.key;
+          persistSaveData();
+          renderStartScreen();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderMapScreen() {
+      document.getElementById('mapTotalStars').textContent = getTotalStars();
+
+      const tabsEl = document.getElementById('chapterTabs');
+      tabsEl.innerHTML = '';
+      CHAPTERS.forEach((ch, idx) => {
+        const t = document.createElement('button');
+        t.type = 'button';
+        t.className = `chapter-tab ${idx === currentChapterIndex ? 'active' : ''}`;
+        t.textContent = `C${ch.id}: ${ch.range[0]}–${ch.range[1]}`;
+        t.addEventListener('click', () => {
+          Sound.swap();
+          currentChapterIndex = idx;
+          renderMapScreen();
+        });
+        tabsEl.appendChild(t);
+      });
+
+      const activeCh = CHAPTERS[currentChapterIndex];
+      document.getElementById('chapterBanner').innerHTML = `
+        <span>🌿 Chương ${activeCh.id}: ${activeCh.name}</span>
+        <span style="font-size:0.76rem;color:#64748b">${activeCh.desc}</span>
+      `;
+
+      const levelsEl = document.getElementById('levelsGrid');
+      levelsEl.innerHTML = '';
+      for (let lvl = activeCh.range[0]; lvl <= activeCh.range[1]; lvl++) {
+        const isUnlocked = saveData.unlockAllTest || lvl <= saveData.unlockedLevel;
+        const isCurrent = lvl === saveData.unlockedLevel;
+        const stars = saveData.stars[lvl] || 0;
+        const isChallenge = lvl % 5 === 0;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `lvl-btn ${isUnlocked ? 'unlocked' : 'locked'} ${isCurrent ? 'current' : ''} ${isChallenge ? 'challenge' : ''}`;
+        btn.disabled = !isUnlocked;
+
+        if (isUnlocked) {
+          const starStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+          btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starStr}</span>`;
+          btn.addEventListener('click', () => startLevel(lvl));
+        } else {
+          btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">🔒</span>`;
+        }
+        levelsEl.appendChild(btn);
+      }
+
+      const testBtn = document.getElementById('btnToggleUnlockAll');
+      testBtn.classList.toggle('active', saveData.unlockAllTest);
+      testBtn.textContent = saveData.unlockAllTest ? '🔓 Đang mở 100 màn (Test)' : '🔓 Mở khóa 100 màn (Test)';
+    }
+
+    function updateTimerUI() {
+      const sec = Math.ceil(game.timeLeft);
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      document.getElementById('hudTimer').textContent = `${mm}:${ss}`;
+
+      const timerPill = document.getElementById('hudTimerPill');
+      const urgent = sec <= 15 && game.active;
+      timerPill.classList.toggle('urgent', urgent);
+
+      const lowShots = game.shotsLeft <= 5 && game.active;
+      shooterCharWrap.classList.toggle('nervous', urgent || lowShots);
+    }
+
+    function updateHUD() {
+      document.getElementById('hudLevel').textContent = game.level;
+      document.getElementById('hudChicks').textContent = `${game.chicksRescued}/${game.chicksTotal}`;
+      document.getElementById('hudShots').textContent = game.shotsLeft;
+      document.getElementById('hudScore').textContent = game.score;
+      document.getElementById('hudShotsPill').classList.toggle('low', game.shotsLeft <= 5);
+      document.getElementById('btnSoundToggle').textContent = saveData.soundOn ? '🔊' : '🔇';
+
+      updateTimerUI();
+
+      // Swap bubble counter (3 swaps per level)
+      const btnSwap = document.getElementById('btnSwapBubble');
+      const cntSwaps = document.getElementById('cntSwaps');
+      if (cntSwaps) cntSwaps.textContent = game.swapsLeft;
+      if (btnSwap) btnSwap.disabled = game.swapsLeft <= 0;
+
+      // Combo meter
+      document.getElementById('comboText').textContent = `${game.comboStreak}/5`;
+      document.getElementById('comboBarFill').style.width = `${(game.comboStreak / 5) * 100}%`;
+
+      // Powerups
+      const btnRainbow = document.getElementById('btnRainbow');
+      const btnBomb = document.getElementById('btnBomb');
+      document.getElementById('cntRainbow').textContent = game.rainbows;
+      document.getElementById('cntBomb').textContent = game.bombs;
+
+      btnRainbow.disabled = game.rainbows <= 0 && game.activePower !== 'rainbow';
+      btnBomb.disabled = game.bombs <= 0 && game.activePower !== 'bomb';
+      btnRainbow.classList.toggle('active-power', game.activePower === 'rainbow');
+      btnBomb.classList.toggle('active-power', game.activePower === 'bomb');
+    }
+
+    function openResultModal(won, reason, stars, timeBonus, shotBonus) {
+      const modal = document.getElementById('resultModal');
+      document.getElementById('modalTitle').textContent = won ? `🎉 Thắng Màn ${game.level}!` : `😢 Chưa Qua Màn ${game.level}`;
+      document.getElementById('modalTitle').style.color = won ? '#16a34a' : '#ea580c';
+      document.getElementById('modalSub').textContent = reason;
+      document.getElementById('modalStars').textContent = won ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : '🐣💪';
+
+      const baseScore = game.score - timeBonus - shotBonus;
+      document.getElementById('scoreBreakdown').innerHTML = `
+        <div class="score-row"><span>🐣 Gà con giải cứu:</span><span>${game.chicksRescued} / ${game.chicksTotal}</span></div>
+        <div class="score-row"><span>🫧 Điểm bắn & rơi:</span><span>+${baseScore}</span></div>
+        ${won ? `<div class="score-row"><span>⏱️ Thưởng thời gian:</span><span>+${timeBonus}</span></div>` : ''}
+        ${won ? `<div class="score-row"><span>✨ Thưởng lượt bắn dư:</span><span>+${shotBonus}</span></div>` : ''}
+        <div class="score-row total"><span>🏆 Tổng điểm:</span><span>${game.score}</span></div>
+      `;
+
+      const nextBtn = document.getElementById('btnModalNext');
+      nextBtn.style.display = (won && game.level < MAX_LEVEL) ? 'inline-flex' : 'none';
+      nextBtn.textContent = `▶ Chơi Màn ${game.level + 1}`;
+
+      modal.classList.add('open');
+    }
+
+    function closeResultModal() {
+      document.getElementById('resultModal').classList.remove('open');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* =========================================================
+       11. EVENT LISTENERS & INITIALIZATION
+       ========================================================= */
+    document.getElementById('btnPlayContinue').addEventListener('click', () => startLevel(saveData.unlockedLevel));
+    document.getElementById('btnOpenMap').addEventListener('click', () => {
+      Sound.unlock();
+      currentChapterIndex = Math.min(4, Math.floor((saveData.unlockedLevel - 1) / 20));
+      showScreen('mapScreen');
+    });
+    document.getElementById('btnMapBack').addEventListener('click', () => showScreen('startScreen'));
+
+    document.getElementById('btnToggleUnlockAll').addEventListener('click', () => {
+      saveData.unlockAllTest = !saveData.unlockAllTest;
+      persistSaveData();
+      renderMapScreen();
+      showToast(saveData.unlockAllTest ? '🔓 Đã mở khóa tất cả 100 màn!' : '🔒 Đã quay lại chế độ tiến độ bình thường.');
+    });
+
+    document.getElementById('btnGameMap').addEventListener('click', () => {
+      game.active = false;
+      currentChapterIndex = Math.min(4, Math.floor((game.level - 1) / 20));
+      showScreen('mapScreen');
+    });
+
+    document.getElementById('btnGameRestart').addEventListener('click', () => startLevel(game.level));
+
+    document.getElementById('btnSoundToggle').addEventListener('click', () => {
+      saveData.soundOn = !saveData.soundOn;
+      persistSaveData();
+      updateHUD();
+      if (saveData.soundOn) Sound.swap();
+    });
+
+    document.getElementById('btnSwapBubble').addEventListener('click', swapShooterBubble);
+    document.getElementById('btnRainbow').addEventListener('click', () => togglePowerUp('rainbow'));
+    document.getElementById('btnBomb').addEventListener('click', () => togglePowerUp('bomb'));
+
+    document.getElementById('btnModalNext').addEventListener('click', () => startLevel(game.level + 1));
+    document.getElementById('btnModalRetry').addEventListener('click', () => startLevel(game.level));
+    document.getElementById('btnModalMap').addEventListener('click', () => {
+      closeResultModal();
+      currentChapterIndex = Math.min(4, Math.floor((game.level - 1) / 20));
+      showScreen('mapScreen');
+    });
+
+    window.onload = function () {
+      renderStartScreen();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
