@@ -156,8 +156,8 @@
       position: relative;
       z-index: 10;
       width: 100%;
-      max-width: 1040px;
-      padding: 16px 18px 26px;
+      max-width: 1060px;
+      padding: 16px 18px 28px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -318,7 +318,7 @@
     }
 
     /* =========================================================
-       5. LƯỚI 2 THẺ CHỌN GAME TO RÕ
+       5. LƯỚI 4 THẺ CHỌN GAME TO RÕ (2x2 TRÊN IPAD/PC)
        ========================================================= */
     .games-grid {
       width: 100%;
@@ -356,6 +356,24 @@
       transform: translateY(2px) scale(0.99);
     }
 
+    /* Nhãn MỚI nổi bật cho game mới thêm */
+    .new-ribbon {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: linear-gradient(135deg, #facc15 0%, #f97316 100%);
+      color: #ffffff;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(249, 115, 22, 0.35);
+      z-index: 3;
+      letter-spacing: 0.4px;
+    }
+
     /* Banner minh họa đầu thẻ */
     .game-banner {
       border-radius: 22px;
@@ -379,8 +397,18 @@
       border: 3px solid #a7f3d0;
     }
 
+    .game-banner.bubble-theme {
+      background: linear-gradient(135deg, #ffedd5 0%, #bae6fd 55%, #fef08a 100%);
+      border: 3px solid #fed7aa;
+    }
+
+    .game-banner.cosmic-theme {
+      background: linear-gradient(135deg, #312e81 0%, #6d28d9 52%, #0ea5e9 100%);
+      border: 3px solid #c4b5fd;
+    }
+
     .game-art-icon {
-      font-size: 3.6rem;
+      font-size: 3.5rem;
       line-height: 1;
       filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.14));
       animation: gentleFloat 2.6s ease-in-out infinite;
@@ -431,6 +459,8 @@
 
     .game-card.cake-card .game-title { color: #db2777; }
     .game-card.tycoon-card .game-title { color: #0284c7; }
+    .game-card.bubble-card .game-title { color: #ea580c; }
+    .game-card.cosmic-card .game-title { color: #7c3aed; }
 
     .game-tags {
       display: flex;
@@ -468,7 +498,7 @@
       min-height: 52px;
       border-radius: 20px;
       font-family: 'Fredoka', 'Nunito', sans-serif;
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       font-weight: 700;
       color: #ffffff;
       display: flex;
@@ -487,6 +517,16 @@
     .play-cta.blue {
       background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
       box-shadow: 0 6px 0 #0369a1, 0 10px 18px rgba(2, 132, 199, 0.3);
+    }
+
+    .play-cta.orange {
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+      box-shadow: 0 6px 0 #c2410c, 0 10px 18px rgba(234, 88, 12, 0.3);
+    }
+
+    .play-cta.purple {
+      background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+      box-shadow: 0 6px 0 #5b21b6, 0 10px 18px rgba(124, 58, 237, 0.3);
     }
 
     .hub-footer {
@@ -545,7 +585,7 @@
     <header class="hub-header">
       <div class="hub-badge">🌈 Xin chào các bé yêu!</div>
       <h1 class="hub-title">Công Viên Trò Chơi Thú Cưng</h1>
-      <p class="hub-subtitle">Chạm vào 4 bạn thú cưng để làm quen, rồi chọn trò chơi yêu thích nhé!</p>
+      <p class="hub-subtitle">Chạm vào 4 bạn thú cưng để làm quen, rồi chọn 1 trong 4 trò chơi yêu thích nhé!</p>
     </header>
 
     <!-- ĐỘI HÌNH 4 NHÂN VẬT: MÈO CAM, THỎ HỒNG, KHỦNG LONG XANH, RỒNG ĐỎ -->
@@ -553,7 +593,7 @@
       <!-- Render bằng JS với SVG sắc nét -->
     </section>
 
-    <!-- 2 THẺ CHỌN GAME -->
+    <!-- 4 THẺ CHỌN GAME -->
     <section class="games-grid">
       <!-- GAME 1: THÁP BÁNH NGỌT KHỔNG LỒ -->
       <a class="game-card cake-card" href="sweet-tower.html" id="linkSweetTower">
@@ -598,6 +638,54 @@
         </div>
 
         <div class="play-cta blue">🏰 CHƠI CỜ TỶ PHÚ NGAY!</div>
+      </a>
+
+      <!-- GAME 3: BẮN BÓNG GIẢI CỨU GÀ CON -->
+      <a class="game-card bubble-card" href="cute-bubble-shooter.html" id="linkBubbleShooter">
+        <span class="new-ribbon">✨ MỚI</span>
+        <div class="game-banner bubble-theme">
+          <span class="game-art-icon">🐣</span>
+          <span class="game-art-icon" style="font-size:2.8rem; animation-delay:0.35s;">🫧</span>
+          <span class="game-art-icon" style="font-size:2.6rem; animation-delay:0.75s;">🌈</span>
+        </div>
+
+        <div class="game-info">
+          <h2 class="game-title">Bắn Bóng Giải Cứu Gà Con</h2>
+          <div class="game-tags">
+            <span class="tag-pill">🗺️ 100 Màn Thử Thách</span>
+            <span class="tag-pill">🌈 Bóng Cầu Vồng & Sao</span>
+            <span class="tag-pill highlight" id="bubbleProgressBadge" style="display:none;"></span>
+          </div>
+          <p class="game-desc">
+            Chọn bạn thú cưng đồng hành, ngắm bắn ghép 3 bóng cùng màu và cắt ngọn thật khéo để giải cứu gà con!
+          </p>
+        </div>
+
+        <div class="play-cta orange">🐣 BẮN BÓNG NGAY!</div>
+      </a>
+
+      <!-- GAME 4: VŨ TRỤ BÙNG NỔ - VÒNG XOAY THÁI DƯƠNG HỆ -->
+      <a class="game-card cosmic-card" href="cosmic_bubble_merge.html" id="linkCosmicMerge">
+        <span class="new-ribbon">✨ MỚI</span>
+        <div class="game-banner cosmic-theme">
+          <span class="game-art-icon">🪐</span>
+          <span class="game-art-icon" style="font-size:2.8rem; animation-delay:0.4s;">🌍</span>
+          <span class="game-art-icon" style="font-size:2.7rem; animation-delay:0.8s;">☀️</span>
+        </div>
+
+        <div class="game-info">
+          <h2 class="game-title">Vũ Trụ Bùng Nổ</h2>
+          <div class="game-tags">
+            <span class="tag-pill">🪐 10 Thiên Thể Thái Dương Hệ</span>
+            <span class="tag-pill">🌀 Vòng Xoay 30s</span>
+            <span class="tag-pill highlight" id="cosmicRecordBadge" style="display:none;"></span>
+          </div>
+          <p class="game-desc">
+            Cùng Trái Đất lái đĩa bay bắn ghép hành tinh từ Mặt Trăng lên Mặt Trời Siêu Tân Tinh trong vòng xoay vũ trụ!
+          </p>
+        </div>
+
+        <div class="play-cta purple">🚀 KHÁM PHÁ VŨ TRỤ NGAY!</div>
       </a>
     </section>
 
@@ -706,7 +794,7 @@
           color: '#F97316',
           shadow: '#ea580c',
           pitch: 660,
-          lines: ['Meo meo! Xếp bánh thôi! 🍰', 'Mình thích bánh kem dâu! 🍓', 'Chơi cùng mình nhé! 🐾']
+          lines: ['Meo meo! Xếp bánh thôi! 🍰', 'Đi bắn bóng cứu gà con nào! 🐣', 'Chơi cùng mình nhé! 🐾']
         },
         {
           key: 'rabbit',
@@ -714,7 +802,7 @@
           color: '#EC4899',
           shadow: '#db2777',
           pitch: 784,
-          lines: ['Nhảy lên nào bạn ơi! 🐰', 'Mở Hộp Quà Bí Mật nhé! 🎁', 'Chúc bé chơi thật vui! 💖']
+          lines: ['Nhảy lên nào bạn ơi! 🐰', 'Mở Hộp Quà Bí Mật nhé! 🎁', 'Ghép hành tinh siêu vui! 🪐']
         },
         {
           key: 'dino',
@@ -722,7 +810,7 @@
           color: '#16A34A',
           shadow: '#15803d',
           pitch: 440,
-          lines: ['Gầm gừ siêu dễ thương! 🦖', 'Xây tháp cao tới vũ trụ! 🚀', 'Mua Đảo Kho Báu thôi! 🏝️']
+          lines: ['Gầm gừ siêu dễ thương! 🦖', 'Bay vào Vũ Trụ Bùng Nổ! 🚀', 'Bắn bóng Cầu Vồng siêu đỉnh! 🌈']
         },
         {
           key: 'dragon',
@@ -851,16 +939,43 @@
         });
       }
 
-      // Đọc kỷ lục cao nhất của game Tháp Bánh Ngọt (nếu bé đã từng chơi trên máy này)
-      function loadCakeHighScore() {
+      // Đọc kỷ lục các game từ localStorage (nếu bé đã từng chơi trên máy này)
+      function loadGameRecords() {
+        // 1. Tháp Bánh Ngọt
         try {
-          const raw = localStorage.getItem('sweet_tower_leaderboard_v1');
-          if (!raw) return;
-          const list = JSON.parse(raw);
-          if (Array.isArray(list) && list.length > 0 && list[0].score > 0) {
-            const top = list[0];
-            const badge = document.getElementById('cakeRecordBadge');
-            badge.textContent = `👑 Kỷ lục: ${top.avatar} ${top.name} (${top.score}đ)`;
+          const rawCake = localStorage.getItem('sweet_tower_leaderboard_v1');
+          if (rawCake) {
+            const list = JSON.parse(rawCake);
+            if (Array.isArray(list) && list.length > 0 && list[0].score > 0) {
+              const top = list[0];
+              const badge = document.getElementById('cakeRecordBadge');
+              badge.textContent = `👑 Kỷ lục: ${top.avatar} ${top.name} (${top.score}đ)`;
+              badge.style.display = 'inline-block';
+            }
+          }
+        } catch (e) {}
+
+        // 2. Bắn Bóng Giải Cứu Gà Con
+        try {
+          const rawBubble = localStorage.getItem('playground_bubble_chick_v1');
+          if (rawBubble) {
+            const data = JSON.parse(rawBubble);
+            const totalStars = Object.values(data.stars || {}).reduce((acc, s) => acc + (Number(s) || 0), 0);
+            const unlocked = data.unlockedLevel || 1;
+            if (totalStars > 0 || unlocked > 1) {
+              const badge = document.getElementById('bubbleProgressBadge');
+              badge.textContent = `⭐ ${totalStars}/300 • Đang ở Lv.${unlocked}`;
+              badge.style.display = 'inline-block';
+            }
+          }
+        } catch (e) {}
+
+        // 3. Vũ Trụ Bùng Nổ
+        try {
+          const bestCosmic = Number(localStorage.getItem('cosmic_circular_merge_best') || 0);
+          if (bestCosmic > 0) {
+            const badge = document.getElementById('cosmicRecordBadge');
+            badge.textContent = `👑 Kỷ lục: ${bestCosmic.toLocaleString('vi-VN')}đ`;
             badge.style.display = 'inline-block';
           }
         } catch (e) {}
@@ -871,7 +986,7 @@
          ========================================================= */
       window.onload = function () {
         renderMascots();
-        loadCakeHighScore();
+        loadGameRecords();
 
         const btnSound = document.getElementById('btnSound');
         btnSound.addEventListener('click', () => {
