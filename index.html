@@ -10,12 +10,13 @@
   <title>Công Viên Trò Chơi Thú Cưng 🐾</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
   <style>
     /* =========================================================
        1. BIẾN MÀU SẮC & THIẾT LẬP CHUNG (CHUẨN IPAD SAFARI)
        ========================================================= */
     :root {
+      --font-main: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
       --text-dark: #43284a;
       --text-muted: #7a5c80;
       --cat-color: #F97316;
@@ -26,6 +27,7 @@
 
     * {
       box-sizing: border-box;
+      font-family: var(--font-main);
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
@@ -38,7 +40,7 @@
       padding: 0;
       width: 100%;
       min-height: 100dvh;
-      font-family: 'Nunito', 'Fredoka', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: var(--font-main);
       color: var(--text-dark);
       background: linear-gradient(165deg, #bae6fd 0%, #fef9c3 48%, #fbcfe8 100%);
       overflow-x: hidden;
@@ -185,16 +187,16 @@
     }
 
     .hub-title {
-      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-family: var(--font-main);
       font-size: clamp(1.9rem, 4.8vw, 3.1rem);
-      font-weight: 700;
+      font-weight: 900;
       margin: 0;
-      line-height: 1.12;
+      line-height: 1.15;
       color: #ffffff;
       text-shadow:
         0 4px 0 #db2777,
         0 8px 20px rgba(157, 23, 77, 0.28);
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
     }
 
     .hub-subtitle {
@@ -272,12 +274,12 @@
     }
 
     .mascot-name {
-      font-family: 'Fredoka', 'Nunito', sans-serif;
-      font-size: clamp(0.82rem, 1.8vw, 1rem);
-      font-weight: 700;
+      font-family: var(--font-main);
+      font-size: clamp(0.84rem, 1.8vw, 1rem);
+      font-weight: 900;
       color: var(--m-color);
       text-align: center;
-      line-height: 1.15;
+      line-height: 1.2;
     }
 
     /* Bong bóng lời thoại khi bé chạm vào từng bạn thú */
@@ -318,7 +320,7 @@
     }
 
     /* =========================================================
-       5. LƯỚI 4 THẺ CHỌN GAME TO RÕ (2x2 TRÊN IPAD/PC)
+       5. LƯỚI 5 THẺ CHỌN GAME TO RÕ (2 CỘT TRÊN IPAD/PC)
        ========================================================= */
     .games-grid {
       width: 100%;
@@ -347,6 +349,10 @@
       overflow: hidden;
     }
 
+    .game-card.featured-wide {
+      grid-column: 1 / -1;
+    }
+
     .game-card:hover {
       transform: translateY(-6px);
       box-shadow: 0 20px 38px rgba(84, 42, 86, 0.22);
@@ -363,10 +369,10 @@
       right: 14px;
       background: linear-gradient(135deg, #facc15 0%, #f97316 100%);
       color: #ffffff;
-      font-family: 'Fredoka', 'Nunito', sans-serif;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 10px;
+      font-family: var(--font-main);
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 4px 11px;
       border-radius: 999px;
       border: 2px solid #ffffff;
       box-shadow: 0 4px 10px rgba(249, 115, 22, 0.35);
@@ -405,6 +411,11 @@
     .game-banner.cosmic-theme {
       background: linear-gradient(135deg, #312e81 0%, #6d28d9 52%, #0ea5e9 100%);
       border: 3px solid #c4b5fd;
+    }
+
+    .game-banner.waterwar-theme {
+      background: linear-gradient(135deg, #0f766e 0%, #0284c7 52%, #a3e635 100%);
+      border: 3px solid #99f6e4;
     }
 
     .game-art-icon {
@@ -449,18 +460,19 @@
     }
 
     .game-title {
-      font-family: 'Fredoka', 'Nunito', sans-serif;
-      font-size: clamp(1.3rem, 2.8vw, 1.65rem);
-      font-weight: 700;
+      font-family: var(--font-main);
+      font-size: clamp(1.3rem, 2.8vw, 1.62rem);
+      font-weight: 900;
       margin: 0;
       color: var(--text-dark);
-      line-height: 1.2;
+      line-height: 1.25;
     }
 
     .game-card.cake-card .game-title { color: #db2777; }
     .game-card.tycoon-card .game-title { color: #0284c7; }
     .game-card.bubble-card .game-title { color: #ea580c; }
     .game-card.cosmic-card .game-title { color: #7c3aed; }
+    .game-card.waterwar-card .game-title { color: #0f766e; }
 
     .game-tags {
       display: flex;
@@ -489,7 +501,7 @@
       font-size: 0.94rem;
       font-weight: 700;
       color: var(--text-muted);
-      line-height: 1.45;
+      line-height: 1.48;
     }
 
     /* Nút Chơi Ngay 3D kẹo ngọt */
@@ -497,15 +509,16 @@
       width: 100%;
       min-height: 52px;
       border-radius: 20px;
-      font-family: 'Fredoka', 'Nunito', sans-serif;
-      font-size: 1.15rem;
-      font-weight: 700;
+      font-family: var(--font-main);
+      font-size: 1.12rem;
+      font-weight: 900;
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       border: 3px solid #ffffff;
+      letter-spacing: 0.2px;
       transition: filter 0.15s ease;
     }
 
@@ -529,6 +542,11 @@
       box-shadow: 0 6px 0 #5b21b6, 0 10px 18px rgba(124, 58, 237, 0.3);
     }
 
+    .play-cta.teal {
+      background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
+      box-shadow: 0 6px 0 #0f766e, 0 10px 18px rgba(13, 148, 136, 0.3);
+    }
+
     .hub-footer {
       font-size: 0.84rem;
       font-weight: 800;
@@ -547,6 +565,9 @@
       .games-grid {
         grid-template-columns: 1fr;
         gap: 16px;
+      }
+      .game-card.featured-wide {
+        grid-column: auto;
       }
       .mascot-parade {
         grid-template-columns: repeat(2, 1fr);
@@ -585,7 +606,7 @@
     <header class="hub-header">
       <div class="hub-badge">🌈 Xin chào các bé yêu!</div>
       <h1 class="hub-title">Công Viên Trò Chơi Thú Cưng</h1>
-      <p class="hub-subtitle">Chạm vào 4 bạn thú cưng để làm quen, rồi chọn 1 trong 4 trò chơi yêu thích nhé!</p>
+      <p class="hub-subtitle">Chạm vào 4 bạn thú cưng để làm quen, rồi chọn 1 trong 5 trò chơi yêu thích nhé!</p>
     </header>
 
     <!-- ĐỘI HÌNH 4 NHÂN VẬT: MÈO CAM, THỎ HỒNG, KHỦNG LONG XANH, RỒNG ĐỎ -->
@@ -593,7 +614,7 @@
       <!-- Render bằng JS với SVG sắc nét -->
     </section>
 
-    <!-- 4 THẺ CHỌN GAME -->
+    <!-- 5 THẺ CHỌN GAME -->
     <section class="games-grid">
       <!-- GAME 1: THÁP BÁNH NGỌT KHỔNG LỒ -->
       <a class="game-card cake-card" href="sweet-tower.html" id="linkSweetTower">
@@ -642,7 +663,6 @@
 
       <!-- GAME 3: BẮN BÓNG GIẢI CỨU GÀ CON -->
       <a class="game-card bubble-card" href="cute-bubble-shooter.html" id="linkBubbleShooter">
-        <span class="new-ribbon">✨ MỚI</span>
         <div class="game-banner bubble-theme">
           <span class="game-art-icon">🐣</span>
           <span class="game-art-icon" style="font-size:2.8rem; animation-delay:0.35s;">🫧</span>
@@ -666,7 +686,6 @@
 
       <!-- GAME 4: VŨ TRỤ BÙNG NỔ - VÒNG XOAY THÁI DƯƠNG HỆ -->
       <a class="game-card cosmic-card" href="cosmic_bubble_merge.html" id="linkCosmicMerge">
-        <span class="new-ribbon">✨ MỚI</span>
         <div class="game-banner cosmic-theme">
           <span class="game-art-icon">🪐</span>
           <span class="game-art-icon" style="font-size:2.8rem; animation-delay:0.4s;">🌍</span>
@@ -686,6 +705,31 @@
         </div>
 
         <div class="play-cta purple">🚀 KHÁM PHÁ VŨ TRỤ NGAY!</div>
+      </a>
+
+      <!-- GAME 5: ĐẠI CHIẾN BÈ GỖ – BIỆT ĐỘI BÓNG NƯỚC ĐẦM LẦY -->
+      <a class="game-card waterwar-card featured-wide" href="bubble-water-war.html" id="linkWaterWar">
+        <span class="new-ribbon">✨ MỚI</span>
+        <div class="game-banner waterwar-theme">
+          <span class="game-art-icon">⛵</span>
+          <span class="game-art-icon" style="font-size:2.9rem; animation-delay:0.35s;">💦</span>
+          <span class="game-art-icon" style="font-size:2.7rem; animation-delay:0.7s;">🍭</span>
+        </div>
+
+        <div class="game-info">
+          <h2 class="game-title">Đại Chiến Bè Gỗ – Biệt Đội Bóng Nước</h2>
+          <div class="game-tags">
+            <span class="tag-pill">🗺️ 5 Chương • 30 Màn</span>
+            <span class="tag-pill">⛵ 6 Bè Độ & 5 Loại Đạn</span>
+            <span class="tag-pill">👑 5 Boss Đầm Lầy</span>
+            <span class="tag-pill highlight" id="waterWarProgressBadge" style="display:none;"></span>
+          </div>
+          <p class="game-desc">
+            Cùng biệt đội 4 thú cưng độ bè gỗ, canh gió bắn bóng nước đánh bại 5 Boss đầm lầy để giành lại Kẹo Mút 7 Màu!
+          </p>
+        </div>
+
+        <div class="play-cta teal">⛵ RA KHƠI BẮN BÓNG NƯỚC NGAY!</div>
       </a>
     </section>
 
@@ -794,7 +838,7 @@
           color: '#F97316',
           shadow: '#ea580c',
           pitch: 660,
-          lines: ['Meo meo! Xếp bánh thôi! 🍰', 'Đi bắn bóng cứu gà con nào! 🐣', 'Chơi cùng mình nhé! 🐾']
+          lines: ['Meo meo! Ra khơi Đại Chiến Bè Gỗ thôi! ⛵', 'Xếp bánh kem siêu cao nào! 🍰', 'Đi bắn bóng cứu gà con nhé! 🐣']
         },
         {
           key: 'rabbit',
@@ -802,7 +846,7 @@
           color: '#EC4899',
           shadow: '#db2777',
           pitch: 784,
-          lines: ['Nhảy lên nào bạn ơi! 🐰', 'Mở Hộp Quà Bí Mật nhé! 🎁', 'Ghép hành tinh siêu vui! 🪐']
+          lines: ['Nhảy lên bè bắn bóng nước nào! 💦', 'Mở Hộp Quà Bí Mật nhé! 🎁', 'Ghép hành tinh siêu vui! 🪐']
         },
         {
           key: 'dino',
@@ -810,7 +854,7 @@
           color: '#16A34A',
           shadow: '#15803d',
           pitch: 440,
-          lines: ['Gầm gừ siêu dễ thương! 🦖', 'Bay vào Vũ Trụ Bùng Nổ! 🚀', 'Bắn bóng Cầu Vồng siêu đỉnh! 🌈']
+          lines: ['Pháo tre sẵn sàng ra đầm lầy! 🦖', 'Bay vào Vũ Trụ Bùng Nổ! 🚀', 'Bắn bóng Cầu Vồng siêu đỉnh! 🌈']
         },
         {
           key: 'dragon',
@@ -818,7 +862,7 @@
           color: '#EF4444',
           shadow: '#dc2626',
           pitch: 523,
-          lines: ['Khè ra lửa kẹo ngọt! 🔥🍬', 'Bay vào Thị Trấn Tỷ Phú! 🏰', 'Sẵn sàng phá kỷ lục chưa? 🏆']
+          lines: ['Giành lại Kẹo Mút 7 Màu thôi! 🍭', 'Bay vào Thị Trấn Tỷ Phú! 🏰', 'Sẵn sàng phá kỷ lục chưa? 🏆']
         }
       ];
 
@@ -977,6 +1021,21 @@
             const badge = document.getElementById('cosmicRecordBadge');
             badge.textContent = `👑 Kỷ lục: ${bestCosmic.toLocaleString('vi-VN')}đ`;
             badge.style.display = 'inline-block';
+          }
+        } catch (e) {}
+
+        // 4. Đại Chiến Bè Gỗ – Biệt Đội Bóng Nước
+        try {
+          const rawWaterWar = localStorage.getItem('bubble_water_war_save_v3');
+          if (rawWaterWar) {
+            const data = JSON.parse(rawWaterWar);
+            const totalStars = Object.values(data.stars || {}).reduce((acc, s) => acc + (Number(s) || 0), 0);
+            const maxLv = data.maxUnlockedLevel || 1;
+            if (totalStars > 0 || maxLv > 1) {
+              const badge = document.getElementById('waterWarProgressBadge');
+              badge.textContent = `⭐ ${totalStars}/90 • Màn ${maxLv}/30`;
+              badge.style.display = 'inline-block';
+            }
           }
         } catch (e) {}
       }
