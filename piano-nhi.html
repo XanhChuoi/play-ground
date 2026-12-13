@@ -10,8 +10,10 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
       user-select: none;
       -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
     html, body {
@@ -20,6 +22,7 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
       font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
       background: linear-gradient(155deg, #FFF5F8 0%, #FFFBEB 48%, #EEF8FF 100%);
       touch-action: none;
@@ -486,6 +489,7 @@
     }
 
     /* Thanh cuộn đẹp */
+    .custom-scroll { touch-action: pan-y; }
     .custom-scroll::-webkit-scrollbar { width: 7px; }
     .custom-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.5); border-radius: 99px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #F9A8D4; border-radius: 99px; }
@@ -2671,6 +2675,35 @@
         el.classList.remove('pressed');
       });
     });
+
+    // Khóa cơ chế double-tap / double-click / pinch-zoom trên Safari iPad & Chrome Android
+    (function lockTabletZoom() {
+      let lastTouchEnd = 0;
+
+      document.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+      }, { passive: false });
+
+      document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 320 && !e.target.closest('button')) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(evt => {
+        document.addEventListener(evt, (e) => {
+          e.preventDefault();
+        }, { passive: false });
+      });
+    })();
 
     // -----------------------------------------------------------------
     // 15. KHỞI TẠO ỨNG DỤNG
