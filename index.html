@@ -10,13 +10,12 @@
   <title>Công Viên Trò Chơi Thú Cưng 🐾</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
   <style>
     /* =========================================================
        1. BIẾN MÀU SẮC & THIẾT LẬP CHUNG (CHUẨN IPAD SAFARI)
        ========================================================= */
     :root {
-      --font-main: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
       --text-dark: #43284a;
       --text-muted: #7a5c80;
       --cat-color: #F97316;
@@ -27,7 +26,6 @@
 
     * {
       box-sizing: border-box;
-      font-family: var(--font-main);
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
@@ -40,7 +38,7 @@
       padding: 0;
       width: 100%;
       min-height: 100dvh;
-      font-family: var(--font-main);
+      font-family: 'Nunito', 'Fredoka', 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: var(--text-dark);
       background: linear-gradient(165deg, #bae6fd 0%, #fef9c3 48%, #fbcfe8 100%);
       overflow-x: hidden;
@@ -187,16 +185,16 @@
     }
 
     .hub-title {
-      font-family: var(--font-main);
+      font-family: 'Fredoka', 'Nunito', sans-serif;
       font-size: clamp(1.9rem, 4.8vw, 3.1rem);
-      font-weight: 900;
+      font-weight: 700;
       margin: 0;
-      line-height: 1.15;
+      line-height: 1.12;
       color: #ffffff;
       text-shadow:
         0 4px 0 #db2777,
         0 8px 20px rgba(157, 23, 77, 0.28);
-      letter-spacing: 0.2px;
+      letter-spacing: 0.3px;
     }
 
     .hub-subtitle {
@@ -274,12 +272,12 @@
     }
 
     .mascot-name {
-      font-family: var(--font-main);
-      font-size: clamp(0.84rem, 1.8vw, 1rem);
-      font-weight: 900;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: clamp(0.82rem, 1.8vw, 1rem);
+      font-weight: 700;
       color: var(--m-color);
       text-align: center;
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     /* Bong bóng lời thoại khi bé chạm vào từng bạn thú */
@@ -320,7 +318,7 @@
     }
 
     /* =========================================================
-       5. LƯỚI 5 THẺ CHỌN GAME TO RÕ (2 CỘT TRÊN IPAD/PC)
+       5. LƯỚI THẺ CHỌN GAME TO RÕ
        ========================================================= */
     .games-grid {
       width: 100%;
@@ -349,10 +347,6 @@
       overflow: hidden;
     }
 
-    .game-card.featured-wide {
-      grid-column: 1 / -1;
-    }
-
     .game-card:hover {
       transform: translateY(-6px);
       box-shadow: 0 20px 38px rgba(84, 42, 86, 0.22);
@@ -369,10 +363,10 @@
       right: 14px;
       background: linear-gradient(135deg, #facc15 0%, #f97316 100%);
       color: #ffffff;
-      font-family: var(--font-main);
-      font-size: 0.78rem;
-      font-weight: 900;
-      padding: 4px 11px;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
       border-radius: 999px;
       border: 2px solid #ffffff;
       box-shadow: 0 4px 10px rgba(249, 115, 22, 0.35);
@@ -413,9 +407,9 @@
       border: 3px solid #c4b5fd;
     }
 
-    .game-banner.waterwar-theme {
-      background: linear-gradient(135deg, #0f766e 0%, #0284c7 52%, #a3e635 100%);
-      border: 3px solid #99f6e4;
+    .game-banner.piano-theme {
+      background: linear-gradient(135deg, #fce7f3 0%, #fef3c7 50%, #d1fae5 100%);
+      border: 3px solid #f9a8d4;
     }
 
     .game-art-icon {
@@ -460,19 +454,19 @@
     }
 
     .game-title {
-      font-family: var(--font-main);
-      font-size: clamp(1.3rem, 2.8vw, 1.62rem);
-      font-weight: 900;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: clamp(1.3rem, 2.8vw, 1.65rem);
+      font-weight: 700;
       margin: 0;
       color: var(--text-dark);
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
     .game-card.cake-card .game-title { color: #db2777; }
     .game-card.tycoon-card .game-title { color: #0284c7; }
     .game-card.bubble-card .game-title { color: #ea580c; }
     .game-card.cosmic-card .game-title { color: #7c3aed; }
-    .game-card.waterwar-card .game-title { color: #0f766e; }
+    .game-card.piano-card .game-title { color: #e11d48; }
 
     .game-tags {
       display: flex;
@@ -501,7 +495,7 @@
       font-size: 0.94rem;
       font-weight: 700;
       color: var(--text-muted);
-      line-height: 1.48;
+      line-height: 1.45;
     }
 
     /* Nút Chơi Ngay 3D kẹo ngọt */
@@ -509,16 +503,15 @@
       width: 100%;
       min-height: 52px;
       border-radius: 20px;
-      font-family: var(--font-main);
-      font-size: 1.12rem;
-      font-weight: 900;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       border: 3px solid #ffffff;
-      letter-spacing: 0.2px;
       transition: filter 0.15s ease;
     }
 
@@ -542,9 +535,9 @@
       box-shadow: 0 6px 0 #5b21b6, 0 10px 18px rgba(124, 58, 237, 0.3);
     }
 
-    .play-cta.teal {
-      background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
-      box-shadow: 0 6px 0 #0f766e, 0 10px 18px rgba(13, 148, 136, 0.3);
+    .play-cta.rose {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      box-shadow: 0 6px 0 #9f1239, 0 10px 18px rgba(225, 29, 72, 0.3);
     }
 
     .hub-footer {
@@ -565,9 +558,6 @@
       .games-grid {
         grid-template-columns: 1fr;
         gap: 16px;
-      }
-      .game-card.featured-wide {
-        grid-column: auto;
       }
       .mascot-parade {
         grid-template-columns: repeat(2, 1fr);
@@ -707,29 +697,28 @@
         <div class="play-cta purple">🚀 KHÁM PHÁ VŨ TRỤ NGAY!</div>
       </a>
 
-      <!-- GAME 5: ĐẠI CHIẾN BÈ GỖ – BIỆT ĐỘI BÓNG NƯỚC ĐẦM LẦY -->
-      <a class="game-card waterwar-card featured-wide" href="bubble-water-war.html" id="linkWaterWar">
+      <!-- GAME 5: NGHỆ SĨ PIANO NHÍ -->
+      <a class="game-card piano-card" href="piano-nhi.html" id="linkPianoNhi">
         <span class="new-ribbon">✨ MỚI</span>
-        <div class="game-banner waterwar-theme">
-          <span class="game-art-icon">⛵</span>
-          <span class="game-art-icon" style="font-size:2.9rem; animation-delay:0.35s;">💦</span>
-          <span class="game-art-icon" style="font-size:2.7rem; animation-delay:0.7s;">🍭</span>
+        <div class="game-banner piano-theme">
+          <span class="game-art-icon">🎹</span>
+          <span class="game-art-icon" style="font-size:2.7rem; animation-delay:0.35s;">🎼</span>
+          <span class="game-art-icon" style="font-size:2.6rem; animation-delay:0.75s;">🎵</span>
         </div>
 
         <div class="game-info">
-          <h2 class="game-title">Đại Chiến Bè Gỗ – Biệt Đội Bóng Nước</h2>
+          <h2 class="game-title">Nghệ Sĩ Piano Nhí</h2>
           <div class="game-tags">
-            <span class="tag-pill">🗺️ 5 Chương • 30 Màn</span>
-            <span class="tag-pill">⛵ 6 Bè Độ & 5 Loại Đạn</span>
-            <span class="tag-pill">👑 5 Boss Đầm Lầy</span>
-            <span class="tag-pill highlight" id="waterWarProgressBadge" style="display:none;"></span>
+            <span class="tag-pill">🎼 70 Bài Nhạc Đầy Đủ</span>
+            <span class="tag-pill">🎹 4 Nhạc Cụ & Ghi Âm</span>
+            <span class="tag-pill highlight" id="pianoProgressBadge" style="display:none;"></span>
           </div>
           <p class="game-desc">
-            Cùng biệt đội 4 thú cưng độ bè gỗ, canh gió bắn bóng nước đánh bại 5 Boss đầm lầy để giành lại Kẹo Mút 7 Màu!
+            Cùng Mèo Cam & Thỏ Hồng chạm phím sáng đèn đánh 70 bản nhạc thiếu nhi, danh tác hoặc tự do sáng tác!
           </p>
         </div>
 
-        <div class="play-cta teal">⛵ RA KHƠI BẮN BÓNG NƯỚC NGAY!</div>
+        <div class="play-cta rose">🎹 CHƠI ĐÀN PIANO NGAY!</div>
       </a>
     </section>
 
@@ -838,7 +827,7 @@
           color: '#F97316',
           shadow: '#ea580c',
           pitch: 660,
-          lines: ['Meo meo! Ra khơi Đại Chiến Bè Gỗ thôi! ⛵', 'Xếp bánh kem siêu cao nào! 🍰', 'Đi bắn bóng cứu gà con nhé! 🐣']
+          lines: ['Meo meo! Đánh đàn Piano nào! 🎹', 'Đi bắn bóng cứu gà con thôi! 🐣', 'Xếp bánh ngọt cùng mình nhé! 🍰']
         },
         {
           key: 'rabbit',
@@ -846,7 +835,7 @@
           color: '#EC4899',
           shadow: '#db2777',
           pitch: 784,
-          lines: ['Nhảy lên bè bắn bóng nước nào! 💦', 'Mở Hộp Quà Bí Mật nhé! 🎁', 'Ghép hành tinh siêu vui! 🪐']
+          lines: ['Cùng mình sáng tác nhạc nhé! 🎼', 'Mở Hộp Quà Bí Mật nào! 🎁', 'Ghép hành tinh siêu vui! 🪐']
         },
         {
           key: 'dino',
@@ -854,7 +843,7 @@
           color: '#16A34A',
           shadow: '#15803d',
           pitch: 440,
-          lines: ['Pháo tre sẵn sàng ra đầm lầy! 🦖', 'Bay vào Vũ Trụ Bùng Nổ! 🚀', 'Bắn bóng Cầu Vồng siêu đỉnh! 🌈']
+          lines: ['Gầm gừ siêu dễ thương! 🦖', 'Bay vào Vũ Trụ Bùng Nổ! 🚀', 'Bắn bóng Cầu Vồng siêu đỉnh! 🌈']
         },
         {
           key: 'dragon',
@@ -862,7 +851,7 @@
           color: '#EF4444',
           shadow: '#dc2626',
           pitch: 523,
-          lines: ['Giành lại Kẹo Mút 7 Màu thôi! 🍭', 'Bay vào Thị Trấn Tỷ Phú! 🏰', 'Sẵn sàng phá kỷ lục chưa? 🏆']
+          lines: ['Khè ra lửa kẹo ngọt! 🔥🍬', 'Bay vào Thị Trấn Tỷ Phú! 🏰', 'Sẵn sàng phá kỷ lục chưa? 🏆']
         }
       ];
 
@@ -1024,16 +1013,14 @@
           }
         } catch (e) {}
 
-        // 4. Đại Chiến Bè Gỗ – Biệt Đội Bóng Nước
+        // 4. Nghệ Sĩ Piano Nhí
         try {
-          const rawWaterWar = localStorage.getItem('bubble_water_war_save_v3');
-          if (rawWaterWar) {
-            const data = JSON.parse(rawWaterWar);
-            const totalStars = Object.values(data.stars || {}).reduce((acc, s) => acc + (Number(s) || 0), 0);
-            const maxLv = data.maxUnlockedLevel || 1;
-            if (totalStars > 0 || maxLv > 1) {
-              const badge = document.getElementById('waterWarProgressBadge');
-              badge.textContent = `⭐ ${totalStars}/90 • Màn ${maxLv}/30`;
+          const rawPiano = localStorage.getItem('piano_nhi_mo_phong_completed_v1');
+          if (rawPiano) {
+            const doneIds = JSON.parse(rawPiano);
+            if (Array.isArray(doneIds) && doneIds.length > 0) {
+              const badge = document.getElementById('pianoProgressBadge');
+              badge.textContent = `✅ Đã xong ${doneIds.length}/70 bài`;
               badge.style.display = 'inline-block';
             }
           }
